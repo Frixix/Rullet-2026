@@ -1,42 +1,41 @@
-# Ruleta Predictor (Standalone)
+# Antigravity Ruleta 2026
 
-La aplicación ahora se ejecuta íntegramente en el navegador. No hay backend ni dependencias externas: todo el flujo (patrones C‑D‑E, martingala, historial y estadísticas) vive en `docs/main.js` y se guarda automáticamente mediante `localStorage`.
+App web para registrar tiradas de ruleta europea, medir la estrategia C-D-E con martingala y buscar ruletas físicas desviadas. Funciona en el navegador, sin servidor. Une `Rullet-App` (Python y primera web) con esta versión.
 
-## Estructura del proyecto
+## Qué hace
 
-- `docs/index.html`: entrada única que agrupa hero, configuración, captura de números, estadísticas, historial y bitácora.
-- `docs/styles.css`: sistema de cuadrículas, tarjetas, barras de color y modal que mantienen la UI organizada sin depender de frameworks.
-- `docs/main.js`: implementa la clase `RuletaPredictor` (transporte directo de la lógica del backend anterior), administra el estado local y actualiza toda la UI. Persiste el estado bajo la clave `ruletaPredictorState`.
+- **Mesas:** cada ruleta física guarda sus tiradas por separado. No mezcles mesas: el sesgo es de un cilindro concreto.
+- **Patrón C-D-E y martingala:** apuesta plana o escalonada de 4 o 6 niveles, en todas las señales o solo en Etapa E.
+- **Estadística:** acierto, resultado, retorno, peor caída y pérdidas seguidas, por señal y por etapa.
+- **Detector de ruleta desviada:** revisa números y zonas de 3, 5 y 9 vecinos en el orden real del cilindro.
+- **CSV:** exporta todas las tiradas y vuelve a importarlas. También lee los CSV de la app vieja.
+
+## Archivos
+
+- `docs/index.html`: la página.
+- `docs/main.js`: motor de patrones, apuestas e interfaz.
+- `docs/sesgo.js`: detector de ruleta desviada.
+- `docs/registro.js`: estadística de apuestas y CSV.
+- `docs/styles.css`: estilos.
 
 ## Cómo ejecutar
 
-1. **Abrir el archivo**  
-   Simplemente abre `docs/index.html` en cualquier navegador moderno. Como no hacemos ninguna petición de red ni uso de módulos remotos, funciona con un doble clic.
+Usa módulos de JavaScript, así que necesita un servidor local:
 
-2. **(Opcional) Ejecutar desde un servidor local**  
-   Si prefieres un entorno servidor (para evitar limitaciones del protocolo `file://`), usa un servicio estático mínimo:
-   ```bash
-   cd docs
-   npx http-server -p 8080
-   # o
-   python -m http.server 8000
-   ```
-   Luego visita `http://localhost:8080` o el puerto elegido.
+```bash
+cd docs
+python -m http.server 8000
+```
 
-3. **Interactuar con la app**  
-   - El panel de configuración abre un modal donde eliges ruleta, tipo de juego y parámetros de martingala.  
-   - Registra números entre `0` y `36` y observa el historial, los totales y la bitácora.  
-   - El botón “Reiniciar sesión” borra el historial y reinicia la lógica (también se puede limpiar directamente desde las herramientas del navegador vaciando `localStorage`).
+## Cómo decide el detector
 
-## Persistencia local
+Compara cada zona con la frecuencia que hace falta para ganar (el pleno paga 35 a 1, así que un número debe salir más de 1 de cada 36 veces). Los umbrales se calibraron con 20.000 ruletas sanas simuladas, de 1.000 a 20.000 tiradas y con revisión continua:
 
-- El estado completo (historial, avances del patrón, martingala, configuración y último resultado) se guarda automáticamente en `localStorage` bajo la clave `ruletaPredictorState`.
-- Si quieres compartir o versionar el estado, puedes copiar el JSON desde las herramientas de desarrollo e importarlo manualmente.
-- Para ver cómo se guarda el patrón lógicamente, revisa `docs/main.js`: se copiaron los mismos mapas `RULETA_COLORES`, `PATRON_COLORES` y los motores de análisis.
+- **Sospechosa** (z > 3,55): también le pasa a cerca de 1 de cada 10 ruletas sanas.
+- **Confirmada** (z > 4,3): le pasa a menos de 1 de cada 100.
 
-## Notas
+## Límites
 
-- No se mantiene ningún servidor Node/Express. El directorio `backend/` se eliminó porque ya no se usa.  
-- Todo el flujo es local, lo que evita esperas de red y facilita experimentar directamente con HTML/CSS/JS.  
-- La sección de balance incluye ahora un diagrama tipo velas con ejes, valores negativos y una línea cero que cambia a rojo cuando el saldo está debajo de 0, para que veas exactamente cuándo ganas o pierdes según la apuesta activa.
-- Si más adelante quieres añadir almacenamiento remoto o colaboración, considera conectar estos hooks con un servicio ligero, pero la base lógica seguirá estando en `docs/main.js`.
+- Las rachas y el patrón C-D-E no cambian la probabilidad de la siguiente tirada.
+- Se guardan hasta 20.000 tiradas por mesa en el navegador. Exporta el CSV como respaldo.
+- Solo ruleta europea (un cero).

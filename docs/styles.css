@@ -1461,3 +1461,91 @@ body {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.6; }
 }
+
+/* ════════════════════════════════════════════
+   FUSIÓN: MESAS, DETECTOR, ESTADÍSTICA Y CSV
+   ════════════════════════════════════════════ */
+.mesa-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.6rem;
+}
+.mesa-bar label { color: var(--text-secondary); font-size: 0.9rem; }
+.mesa-bar select {
+  min-height: 44px;
+  background: var(--bg-input);
+  color: #fff;
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+  padding: 0 0.9rem;
+  font: 600 1rem var(--font-sans);
+}
+.mesa-bar__acciones, .csv-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.panel--sesgo, .panel--apuestas, .mesa-bar + .grid { margin-bottom: 1.6rem; }
+.panel--sesgo[data-estado="confirmado"] { border-color: var(--accent-volt); }
+.panel--sesgo[data-estado="confirmado"] h2 { color: var(--accent-volt); }
+.panel--sesgo[data-estado="sospecha"] h2 { color: var(--status-warning); }
+.sesgo-progreso { height: 6px; border-radius: 6px; background: var(--bg-input); overflow: hidden; margin: 0 0 1.4rem; }
+.sesgo-progreso div { height: 100%; width: 0; background: var(--accent-volt); }
+
+.datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.2rem 1.6rem; margin-bottom: 1.6rem; }
+.datos__ancho { grid-column: span 2; }
+.datos span, .datos small { display: block; font-size: 0.82rem; color: var(--text-secondary); }
+.datos strong { display: block; font: 700 1.35rem var(--font-mono); margin: 0.2rem 0; }
+.neg { color: var(--status-danger); }
+.pos { color: var(--accent-volt); }
+
+.cil-titulo { font-size: 0.85rem; color: var(--text-secondary); margin: 0 0 0.6rem; }
+.cil-marco { overflow-x: auto; padding-bottom: 0.5rem; }
+.cilindro { display: grid; grid-template-columns: repeat(37, minmax(18px, 1fr)); gap: 3px; min-width: 760px; position: relative; }
+.cilindro::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(24px + var(--meta-px, 0px));
+  border-top: 1px dashed #fff;
+  pointer-events: none;
+}
+.cil > div { height: 110px; display: flex; align-items: flex-end; background: var(--bg-surface); }
+.cil i { display: block; width: 100%; background: #52525b; }
+.cil.rojo i { background: var(--roulette-red); }
+.cil.verde i { background: var(--roulette-green); }
+.cil b { display: block; height: 24px; line-height: 24px; text-align: center; font: 600 0.75rem/24px var(--font-mono); color: var(--text-secondary); }
+.cil.en-zona b { background: var(--accent-volt); color: #000; }
+
+.tablas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; margin-bottom: 1.4rem; }
+.tablas table { width: 100%; border-collapse: collapse; font-size: 0.88rem; align-self: start; }
+.tablas th, .tablas td { text-align: right; padding: 0.55rem 0.3rem; border-bottom: 1px solid var(--border-subtle); font-variant-numeric: tabular-nums; }
+.tablas th:first-child { text-align: left; }
+.tablas thead th { color: var(--text-secondary); font-weight: 600; }
+.csv-acciones input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.csv-acciones input:focus-visible { outline: none; }
+.csv-acciones:focus-within label { outline: 2px solid var(--accent-volt); outline-offset: 2px; }
+
+/* La configuración siempre cabe: se desplaza por dentro */
+.modal__content { max-height: 92dvh; overflow-y: auto; }
+
+@media (max-width: 960px) {
+  .cockpit-dual, .grid--two, .tablas { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .panel { padding: 1.1rem; }
+  .panel__header { flex-wrap: wrap; gap: 0.7rem; }
+  .sequence-steps-grid { grid-template-columns: minmax(0, 1fr); }
+  .stats__cards { grid-template-columns: minmax(0, 1fr); }
+  .copilot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .copilot-banner__header { flex-wrap: wrap; gap: 0.4rem; }
+  .modal__content { padding: 1.2rem; }
+  .modal select, .modal input[type="number"], .quick-array-textarea { font-size: 16px !important; width: 100%; }
+  .mesa-bar { grid-template-columns: minmax(0, 1fr); }
+  .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Paño en orden, con botones del tamaño del dedo */
+  .roulette-pad { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .roulette-pad button { order: var(--n); min-height: 44px; }
+  .roulette-pad button.num-green { order: -1; }
+}

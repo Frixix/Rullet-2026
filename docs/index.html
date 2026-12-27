@@ -24,11 +24,11 @@
       <header class="hero">
         <div class="hero__badge">
           <span class="hero__dot"></span>
-          ANTIGRAVITY RUOLETTELAB • PRO EDITION 2026
+          ANTIGRAVITY ROULETTELAB • PRO EDITION 2026
         </div>
-        <h1>ANTIGRAVITY RUOLETA</h1>
+        <h1>ANTIGRAVITY RULETA</h1>
         <p class="hero__lead">
-          Plataforma de alta precisión: Análisis de Secuencias <strong>C — D — E</strong>, Filtro de Freno Estadístico y Control Cuantitativo de Varianza.
+          Registra las tiradas de una mesa, mide tu estrategia <strong>C — D — E</strong> con martingala y busca si la ruleta física está desviada.
         </p>
 
         <!-- CONFIG SUMMARY PILLS -->
@@ -44,7 +44,7 @@
             </span>
             <span class="config-pill">
               <span class="config-pill__label">Filtro Freno</span>
-              <strong class="config-pill__value" id="heroConfigFiltro">Racha ≥ 4 | Z ≥ 1.5σ</strong>
+              <strong class="config-pill__value" id="heroConfigFiltro">Racha ≥ 4</strong>
             </span>
             <span class="config-pill">
               <span class="config-pill__label">Gestión Capital</span>
@@ -76,6 +76,87 @@
       </header>
 
       <main>
+        <section class="mesa-bar" aria-label="Mesa">
+          <label for="mesaSelect">Ruleta que estás registrando</label>
+          <select id="mesaSelect"></select>
+          <div class="mesa-bar__acciones">
+            <button type="button" class="btn ghost btn--action" id="mesaNueva">Nueva mesa</button>
+            <button type="button" class="btn ghost btn--action" id="mesaRenombrar">Renombrar</button>
+            <button type="button" class="btn ghost btn--action" id="mesaEliminar">Eliminar</button>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════
+             GRID 1: BITÁCORA + PAÑO DE RULETA
+             ═══════════════════════════════════════ -->
+        <section class="grid grid--two">
+          <!-- INGRESO DE RESULTADO (PAÑO) -->
+          <article class="panel panel--input">
+            <div class="panel__header">
+              <div>
+                <p class="eyebrow">Entrada Rápida</p>
+                <h2>Paño de Ruleta (0 al 36)</h2>
+              </div>
+            </div>
+            <div id="numberForm" class="number-form">
+              <div class="roulette-pad" id="roulettePad"></div>
+              <div id="selectedDisplay" class="selected-display">
+                Ningún número seleccionado
+              </div>
+              <button type="button" class="btn primary btn--large" id="submitNumBtn">
+                Confirmar Tirada [Enter]
+              </button>
+              <button type="button" class="btn ghost" id="deshacerBtn" disabled>Borrar la última tirada</button>
+
+              <!-- ── APARTADO DE PEGAR ARREGLO RÁPIDO (ENTRADA SAGAZ) ── -->
+              <div class="quick-array-card" id="quickArrayCard">
+                <div class="quick-array-card__header">
+                  <div class="quick-array-title-wrap">
+                    <span class="quick-array-icon">⚡</span>
+                    <strong class="quick-array-title">Carga Rápida de Array Copiado</strong>
+                  </div>
+                  <span class="quick-array-badge">Entrada Sagaz</span>
+                </div>
+                <p class="quick-array-desc">
+                  Pega directamente tu secuencia (ej. <code>[0, 36, 4, 6, 32, ...]</code>) para procesarla de inmediato sin crear archivos .txt.
+                </p>
+                <div class="quick-array-input-row">
+                  <textarea
+                    id="quickArrayInput"
+                    class="quick-array-textarea"
+                    placeholder="Pega aquí tu array, ej: [0, 36, 4, 6, 32, 21, 32, 10, 35, 29, 7, 23, 1, 23, 1, 23, 0, 21, 8, 12, 12, 4, 16, 19, 23, 0, 15,]"
+                    rows="2"
+                  ></textarea>
+                </div>
+                <div class="quick-array-actions">
+                  <button type="button" class="btn primary" id="quickArraySubmitBtn">
+                    ⚡ Procesar Array
+                  </button>
+                  <button type="button" class="btn ghost btn--action" id="quickArrayPasteBtn" title="Pegar desde el portapapeles">
+                    📋 Pegar
+                  </button>
+                  <button type="button" class="btn ghost btn--action" id="quickArrayClearBtn" title="Limpiar caja">
+                    ✕ Limpiar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+          <!-- BITÁCORA DE ACCIONES -->
+          <article class="panel panel--log">
+            <header class="panel__header">
+              <div>
+                <p class="eyebrow">Registro Cuantitativo</p>
+                <h2>Bitácora de Eventos</h2>
+              </div>
+            </header>
+            <div id="logList" class="log-list">
+              <p class="placeholder">Registra tiradas para iniciar la bitácora analítica.</p>
+            </div>
+          </article>
+
+        </section>
+
         <!-- ═══════════════════════════════════════
              COCKPIT ESTRATÉGICO DUAL
              1. Monitor de Secuencia C-D-E
@@ -169,7 +250,7 @@
               <div class="copilot-card">
                 <span class="copilot-card__label">Racha Activa</span>
                 <strong id="copilotStreak" class="copilot-card__value">0 — Neutro</strong>
-                <span id="copilotStreakProb" class="copilot-card__sub">P(ruptura): 0%</span>
+                <span id="copilotStreakProb" class="copilot-card__sub">Próximo contrario: 48.65%</span>
               </div>
               <div class="copilot-card">
                 <span class="copilot-card__label">Desviación (Z-Score)</span>
@@ -200,6 +281,63 @@
             </div>
           </article>
 
+        </section>
+
+        <!-- DETECTOR DE RULETA DESVIADA -->
+        <section class="panel panel--sesgo" id="sesgoPanel" data-estado="sin-datos">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Detector de ruleta desviada</p>
+              <h2 id="sesgoTitulo" aria-live="polite">Registra tiradas de esta mesa</h2>
+            </div>
+          </header>
+          <p class="panel__description" id="sesgoTexto"></p>
+          <div class="sesgo-progreso"><div id="sesgoProgreso"></div></div>
+          <div class="datos">
+            <div><span>Tiradas de la mesa</span><strong id="sesgoTotal">0</strong></div>
+            <div class="datos__ancho"><span>Zona más cargada</span><strong id="sesgoZona">—</strong><small id="sesgoZonaVeces"></small></div>
+            <div><span>Ventaja observada</span><strong id="sesgoVentaja">—</strong><small>Incluye la suerte</small></div>
+            <div><span>Ventaja demostrada</span><strong id="sesgoPiso">—</strong><small>Solo sirve si es positiva</small></div>
+            <div><span>Un desorden así en ruleta sana</span><strong id="sesgoGlobal">—</strong><small>Menos de 1 % es raro</small></div>
+          </div>
+          <p class="cil-titulo">Veces por número, en el orden real del cilindro. La línea marca lo necesario para ganar.</p>
+          <div class="cil-marco"><div class="cilindro" id="cilindro"></div></div>
+          <p class="panel__description" id="sesgoFalta"></p>
+        </section>
+
+        <!-- ESTADÍSTICA DE LA MARTINGALA Y CSV -->
+        <section class="panel panel--apuestas">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Patrón C-D-E y martingala</p>
+              <h2>Estadística de la estrategia</h2>
+            </div>
+          </header>
+          <p class="panel__description" id="apLectura"></p>
+          <div class="datos">
+            <div><span>Apuestas simuladas</span><strong id="apApuestas">0</strong></div>
+            <div><span>Acierto</span><strong id="apAcierto">—</strong><small>Necesitas más de 50 %</small></div>
+            <div><span>Resultado</span><strong id="apNeto">$0</strong></div>
+            <div><span>Retorno por peso apostado</span><strong id="apRetorno">—</strong><small>Por azar: −2,7 %</small></div>
+            <div><span>Peor caída</span><strong id="apCaida">$0</strong></div>
+            <div><span>Pérdidas seguidas</span><strong id="apRacha">0</strong></div>
+            <div><span>Mayor apuesta</span><strong id="apMayor">$0</strong></div>
+          </div>
+          <div class="tablas">
+            <table>
+              <thead><tr><th>Señal</th><th>Apuestas</th><th>Acierto</th><th>Resultado</th></tr></thead>
+              <tbody id="apSenales"></tbody>
+            </table>
+            <table>
+              <thead><tr><th>Patrón</th><th>Intentos</th><th>Acierto</th><th>Referencia</th></tr></thead>
+              <tbody id="apEtapas"></tbody>
+            </table>
+          </div>
+          <div class="csv-acciones">
+            <button type="button" class="btn primary" id="exportarBtn" disabled>Exportar CSV</button>
+            <label class="btn ghost" for="importarCsv">Importar CSV</label>
+            <input type="file" id="importarCsv" accept=".csv,text/csv" />
+          </div>
         </section>
 
         <!-- ═══════════════════════════════════════
@@ -244,76 +382,6 @@
             <span id="hoverLaunch">Tirada: —</span>
             <span id="hoverSaldo">Saldo: —</span>
           </div>
-        </section>
-
-        <!-- ═══════════════════════════════════════
-             GRID 1: BITÁCORA + PAÑO DE RULETA
-             ═══════════════════════════════════════ -->
-        <section class="grid grid--two">
-          <!-- BITÁCORA DE ACCIONES -->
-          <article class="panel panel--log">
-            <header class="panel__header">
-              <div>
-                <p class="eyebrow">Registro Cuantitativo</p>
-                <h2>Bitácora de Eventos</h2>
-              </div>
-            </header>
-            <div id="logList" class="log-list">
-              <p class="placeholder">Registra tiradas para iniciar la bitácora analítica.</p>
-            </div>
-          </article>
-
-          <!-- INGRESO DE RESULTADO (PAÑO) -->
-          <article class="panel panel--input">
-            <div class="panel__header">
-              <div>
-                <p class="eyebrow">Entrada Rápida</p>
-                <h2>Paño de Ruleta (0 al 36)</h2>
-              </div>
-            </div>
-            <div id="numberForm" class="number-form">
-              <div class="roulette-pad" id="roulettePad"></div>
-              <div id="selectedDisplay" class="selected-display">
-                Ningún número seleccionado
-              </div>
-              <button type="button" class="btn primary btn--large" id="submitNumBtn">
-                Confirmar Tirada [Enter]
-              </button>
-
-              <!-- ── APARTADO DE PEGAR ARREGLO RÁPIDO (ENTRADA SAGAZ) ── -->
-              <div class="quick-array-card" id="quickArrayCard">
-                <div class="quick-array-card__header">
-                  <div class="quick-array-title-wrap">
-                    <span class="quick-array-icon">⚡</span>
-                    <strong class="quick-array-title">Carga Rápida de Array Copiado</strong>
-                  </div>
-                  <span class="quick-array-badge">Entrada Sagaz</span>
-                </div>
-                <p class="quick-array-desc">
-                  Pega directamente tu secuencia (ej. <code>[0, 36, 4, 6, 32, ...]</code>) para procesarla de inmediato sin crear archivos .txt.
-                </p>
-                <div class="quick-array-input-row">
-                  <textarea
-                    id="quickArrayInput"
-                    class="quick-array-textarea"
-                    placeholder="Pega aquí tu array, ej: [0, 36, 4, 6, 32, 21, 32, 10, 35, 29, 7, 23, 1, 23, 1, 23, 0, 21, 8, 12, 12, 4, 16, 19, 23, 0, 15,]"
-                    rows="2"
-                  ></textarea>
-                </div>
-                <div class="quick-array-actions">
-                  <button type="button" class="btn primary" id="quickArraySubmitBtn">
-                    ⚡ Procesar Array
-                  </button>
-                  <button type="button" class="btn ghost btn--action" id="quickArrayPasteBtn" title="Pegar desde el portapapeles">
-                    📋 Pegar
-                  </button>
-                  <button type="button" class="btn ghost btn--action" id="quickArrayClearBtn" title="Limpiar caja">
-                    ✕ Limpiar
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
         </section>
 
         <!-- ═══════════════════════════════════════
@@ -426,9 +494,9 @@
           <div class="simulation__notes">
             <h3>Principios de Operación Estratégica</h3>
             <ul id="suggestionsList">
-              <li>El Filtro de Freno preserva el 70-80% del capital, actuando únicamente en condiciones de alta probabilidad condicional.</li>
-              <li>La Secuencia C-D-E proporciona estructura secuencial definida en 3 etapas encadenadas.</li>
-              <li>La confluencia entre la Etapa E y una racha de varianza Antigravity representa el dintel de máxima probabilidad operativa.</li>
+              <li>Una racha no cambia la próxima tirada: rojo, negro, par e impar siguen en 48,65 %.</li>
+              <li>La martingala cambia el tamaño de las pérdidas, no la ventaja de la casa (2,70 %).</li>
+              <li>La única señal con ventaja posible es una ruleta física desviada, confirmada con miles de tiradas.</li>
             </ul>
           </div>
         </section>
@@ -455,29 +523,20 @@
             Tipo de Ruleta
             <select id="tipoRuleta" name="tipoRuleta">
               <option value="Europea">Europea (0 al 36 - 1 Cero / Margen 2.70%)</option>
-              <option value="Americana">Americana (0 y 00 - 2 Ceros / Margen 5.26%)</option>
             </select>
           </label>
           <label>
             Sensibilidad de Racha (Filtro de Freno Antigravity)
             <select id="umbralRacha" name="umbralRacha">
-              <option value="3">Racha ≥ 3 (Sensibilidad Rápida - Ideal sesiones de 15 min)</option>
-              <option value="4" selected>Racha ≥ 4 (Recomendado Antigravity - 94.4% ruptura)</option>
-              <option value="5">Racha ≥ 5 (Filtro Conservador - 97.2% ruptura)</option>
-              <option value="6">Racha ≥ 6 (Filtro Estricto de Alta Selectividad)</option>
-            </select>
-          </label>
-          <label>
-            Umbral de Tensión Z-Score (|Z| para confirmación)
-            <select id="umbralZScore" name="umbralZScore">
-              <option value="1.0">Z ≥ 1.0σ (Desviación estocástica inicial)</option>
-              <option value="1.5" selected>Z ≥ 1.5σ (Recomendado Antigravity)</option>
-              <option value="2.0">Z ≥ 2.0σ (Intervalo de confianza 95.4%)</option>
+              <option value="3">Racha ≥ 3 (más señales)</option>
+              <option value="4" selected>Racha ≥ 4</option>
+              <option value="5">Racha ≥ 5</option>
+              <option value="6">Racha ≥ 6 (menos señales)</option>
             </select>
           </label>
           <label class="checkbox-field">
             <input type="checkbox" id="usarMartingala" name="usarMartingala" />
-            Habilitar ejecución de apuestas (En Etapa E o Señal Favorable)
+            Simular apuestas
           </label>
           <div
             class="martingala-details"
@@ -485,10 +544,24 @@
             style="display: none"
           >
             <label>
+              Cuándo apostar
+              <select id="fuenteApuesta" name="fuenteApuesta">
+                <option value="todas">Etapa E y rachas</option>
+                <option value="etapaE">Solo Etapa E (C-D-E clásico)</option>
+              </select>
+            </label>
+            <label>
               Gestión de Capital en Acción
               <select id="modoMartingala" name="modoMartingala">
-                <option value="1">Apuesta Plana Condicional (Sin progresión - Menor riesgo)</option>
-                <option value="2">Escalonada de Recuperación (Hasta 4 niveles)</option>
+                <option value="1">Apuesta plana (siempre igual)</option>
+                <option value="2">Martingala escalonada (dobla al perder)</option>
+              </select>
+            </label>
+            <label>
+              Niveles de la escalonada
+              <select id="numNiveles" name="numNiveles">
+                <option value="4">4 niveles</option>
+                <option value="6">6 niveles (versión clásica)</option>
               </select>
             </label>
             <label>

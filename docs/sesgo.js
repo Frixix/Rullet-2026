@@ -1,0 +1,76 @@
+// ─────────────────────────────────────────────
+// DETECTOR DE RULETA DESVIADA
+// Busca números o zonas FÍSICAS del cilindro que salgan más de lo que
+// una ruleta sana permite, y si eso alcanza para superar el pago del casino.
+// ─────────────────────────────────────────────
+
+// Orden real de los números en el cilindro europeo
+export const CILINDRO = [
+  0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+  5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
+];
+
+export const MIN_TIRADAS = 1000;
+const TAMANOS = [1, 3, 5, 9]; // números vecinos por zona
+
+// Umbrales calibrados con 20.000 ruletas sanas simuladas de 1.000 a 20.000
+// tiradas, revisando el resultado durante toda la sesión:
+//   4.3 → menos de 1 de cada 100 ruletas sanas da una falsa confirmación
+//   3.55 → cerca de 1 de cada 10 ruletas sanas llega a "sospechosa"
+export const Z_CONFIRMADO = 4.3;
+export const Z_SOSPECHA = 3.55;
+
+export const contarNumeros = (numeros) => {
+  const c = new Array(37).fill(0);
+  numeros.forEach((n) => { if (n >= 0 && n <= 36) c[n]++; });
+  return c;
+};
+
+// Probabilidad de ver un desequilibrio general así o mayor en una ruleta sana
+// (chi-cuadrado con 36 grados de libertad, aproximación de Wilson-Hilferty)
+const pChi = (x) => {
+  const g = 2 / (9 * 36);
+  const z = (Math.cbrt(x / 36) - (1 - g)) / Math.sqrt(g);
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const cola = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) *
+    t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z > 0 ? cola : 1 - cola;
+};
+
+export const analizarSesgo = (conteos) => {
+  const total = conteos.reduce((a, b) => a + b, 0);
+  if (!total) return { total: 0, estado: 'sin-datos', pGlobal: 1, mejor: null };
+
+  const esperado = total / 37;
+  const chi = conteos.reduce((s, c) => s + (c - esperado) ** 2 / esperado, 0);
+
+  let mejor = null;
+  TAMANOS.forEach((k) => {
+    // k/36 es la frecuencia que hay que superar para ganar: el pleno paga 35 a 1
+    const equilibrio = k / 36;
+    const sd = Math.sqrt(total * equilibrio * (1 - equilibrio));
+    for (let i = 0; i < 37; i++) {
+      const numeros = Array.from({ length: k }, (_, j) => CILINDRO[(i + j) % 37]);
+      const veces = numeros.reduce((s, n) => s + conteos[n], 0);
+      const z = (veces - total * equilibrio) / sd;
+      if (!mejor || z > mejor.z) mejor = { numeros, veces, z, k };
+    }
+  });
+
+  const p = mejor.veces / total;
+  const error = Math.sqrt(p * (1 - p) / total);
+  mejor.frecuencia = p;
+  mejor.ventaja = 36 * p / mejor.k - 1;
+  mejor.piso = 36 * Math.max(0, p - Z_CONFIRMADO * error) / mejor.k - 1;
+  // Si la tendencia fuera real y siguiera igual, cuándo se confirmaría
+  mejor.tiradasNecesarias = mejor.z > 0
+    ? Math.max(MIN_TIRADAS, Math.ceil(total * (Z_CONFIRMADO / mejor.z) ** 2 / 100) * 100)
+    : null;
+
+  let estado = 'sin-evidencia';
+  if (total < MIN_TIRADAS) estado = 'faltan-datos';
+  else if (mejor.z > Z_CONFIRMADO) estado = 'confirmado';
+  else if (mejor.z > Z_SOSPECHA) estado = 'sospecha';
+
+  return { total, estado, pGlobal: pChi(chi), mejor };
+};
