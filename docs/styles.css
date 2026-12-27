@@ -1485,7 +1485,7 @@ body {
 .mesa-bar__acciones, .csv-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.panel--sesgo, .panel--calor, .panel--apuestas, .mesa-bar + .grid { margin-bottom: 1.6rem; }
+.panel--sesgo, .panel--lab, .panel--calor, .panel--apuestas, .mesa-bar + .grid { margin-bottom: 1.6rem; }
 .panel--sesgo[data-estado="confirmado"] { border-color: var(--accent-volt); }
 .panel--sesgo[data-estado="confirmado"] h2 { color: var(--accent-volt); }
 .panel--sesgo[data-estado="sospecha"] h2 { color: var(--status-warning); }
@@ -1573,3 +1573,34 @@ body {
 .tabla-calor th, .tabla-calor td { text-align: right; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--border-subtle); }
 .tabla-calor th:first-child { text-align: left; }
 .tabla-calor thead th { color: var(--text-secondary); }
+
+/* ── LABORATORIO ── */
+.panel--lab .panel__header { flex-wrap: wrap; gap: 0.8rem; }
+.panel--lab h3 { font-size: 1.05rem; margin: 2rem 0 0.6rem; padding-top: 1.6rem; border-top: 1px solid var(--border-subtle); }
+.panel--lab h4 { margin: 0; font-size: 1rem; }
+.panel--lab [hidden] { display: none; }
+.lista-lab { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0.9rem; }
+.lista-lab li { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.lista-lab li.pasa, .lista-lab li.confirmada { border-color: var(--accent-volt); }
+.lista-lab li p { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--text-secondary); }
+.lista-lab li .btn { align-self: flex-start; margin-top: auto; }
+.lista-lab .pasa .hallazgo__estado, .confirmada .pista__cabeza strong { color: var(--accent-volt); }
+.descartada .pista__cabeza strong { color: var(--text-secondary); }
+.pista__cabeza { display: flex; justify-content: space-between; gap: 0.8rem; }
+.pista__cabeza strong { font-size: 0.85rem; white-space: nowrap; }
+.lista-lab .sesgo-progreso { margin: 0; }
+.hallazgo__datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.hallazgo__datos span, .hallazgo__datos small { display: block; font-size: 0.8rem; color: var(--text-secondary); }
+.hallazgo__datos strong { font: 700 1.2rem var(--font-mono); }
+.pista-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.9rem; margin-top: 1rem; }
+.pista-form label { display: grid; gap: 0.35rem; font-size: 0.85rem; color: var(--text-secondary); flex: 1 1 200px; }
+.pista-form select {
+  min-height: 44px; width: 100%; background: var(--bg-input); color: #fff;
+  border: 1px solid var(--border-medium); border-radius: 8px; padding: 0 0.8rem; font: 600 1rem var(--font-sans);
+}
+.pista-form p { flex-basis: 100%; margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
+.calidad { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.calidad li { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 0.8rem; font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary); }
+.calidad .bien strong { color: var(--accent-volt); }
+.calidad .aviso strong { color: var(--status-warning); }
+.calidad .aviso span { color: #fff; }

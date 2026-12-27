@@ -303,6 +303,48 @@
           <p class="cil-titulo">Veces por número, en el orden real del cilindro. La línea marca lo necesario para ganar.</p>
           <div class="cil-marco"><div class="cilindro" id="cilindro"></div></div>
           <p class="panel__description" id="sesgoFalta"></p>
+          <p class="panel__description" id="ethier"></p>
+        </section>
+
+        <!-- LABORATORIO -->
+        <section class="panel panel--lab">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Laboratorio</p>
+              <h2>Buscador de patrones</h2>
+            </div>
+            <button type="button" class="btn primary" id="buscarBtn" disabled>Buscar patrones</button>
+          </header>
+          <p class="panel__description" id="buscarTexto" aria-live="polite"></p>
+          <ol class="lista-lab" id="hallazgos"></ol>
+
+          <h3>Pistas en confirmación</h3>
+          <p class="panel__description">La meta se fija antes de empezar y solo cuentan las tiradas nuevas. Así la suerte no decide.</p>
+          <ul class="lista-lab" id="pistas"></ul>
+          <p class="panel__description" id="pistasVacio">Aún no hay pistas en esta mesa.</p>
+          <form class="pista-form" id="pistaForm">
+            <label>Qué comprobar
+              <select id="pistaTipo">
+                <option value="etapa">Etapa E del C-D-E</option>
+                <option value="numero">Un número en esta ruleta</option>
+              </select>
+            </label>
+            <label id="pistaNumeroCampo" hidden>Número
+              <select id="pistaNumero"></select>
+            </label>
+            <label>Ventaja mínima que quieres detectar
+              <select id="pistaVentaja">
+                <option value="0.05">5 % (muchas tiradas)</option>
+                <option value="0.1" selected>10 %</option>
+                <option value="0.2">20 % (pocas tiradas)</option>
+              </select>
+            </label>
+            <button type="submit" class="btn ghost">Guardar pista</button>
+            <p id="pistaMeta"></p>
+          </form>
+
+          <h3>Calidad de los datos</h3>
+          <ul class="calidad" id="calidad"></ul>
         </section>
 
         <!-- CALIENTES Y FRÍOS -->

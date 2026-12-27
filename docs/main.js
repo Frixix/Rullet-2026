@@ -1,5 +1,8 @@
 import { CILINDRO_EUROPEO, CILINDRO_AMERICANO, DOBLE_CERO, MIN_TIRADAS, contarNumeros, analizarSesgo } from './sesgo.js';
 import { ranking, probarSeguimiento } from './calor.js';
+import { esDeCilindro } from './buscador.js';
+import { tiradasRepetidas } from './calidad.js';
+import { iniciarLaboratorio } from './laboratorio.js';
 import { COL, NOMBRE_SENAL, estadisticaApuestas, crearCSV, leerCSV, etiqueta } from './registro.js';
 
 const STORAGE_KEY = 'ruletaPredictorState';
@@ -119,6 +122,7 @@ class RuletaPredictor {
     this.ultimoAnalisis = null;
     this.balanceTimeline = [];
     this.registro = [];
+    this.pistas = []; // reglas en confirmación: { clave, desde, fecha, meta }
     this.deshacer = null;
   }
 
@@ -151,6 +155,7 @@ class RuletaPredictor {
     if (!Array.isArray(this.config.nivelesMartingala) || !this.config.nivelesMartingala.length) {
       this.config.nivelesMartingala = this.calcularNivelesMartingala(this.config.valorApuestaBase);
     }
+    this.pistas = Array.isArray(state.pistas) ? state.pistas : [];
     this.saldoMartingala = state.saldoMartingala ?? 0;
     this.nivelMartingala = state.nivelMartingala ?? 0;
     this.apuestaActual =
@@ -187,7 +192,8 @@ class RuletaPredictor {
       ultimoResultado: this.ultimoResultado,
       ultimoAnalisis: this.ultimoAnalisis,
       balanceTimeline: this.balanceTimeline,
-      registro: this.registro
+      registro: this.registro,
+      pistas: this.pistas
     };
   }
 
@@ -844,12 +850,14 @@ class RuletaPredictor {
 
   // Prueba la configuración actual sobre todas las tiradas ya registradas
   resimular() {
-    const filas = this.registro;
+    const { registro: filas, pistas, totalTiradasContador } = this;
     const config = { ...this.config, usarMartingala: true };
     this.resetState();
     this.actualizarConfig(config);
     this.apuestaActual = this.config.nivelesMartingala[0];
+    this.totalTiradasContador = totalTiradasContador - filas.length; // conserva la numeración
     this.repetir(filas);
+    this.pistas = pistas;
   }
 
   // Carga un CSV: repite los números y conserva fechas, apuestas y saldo originales
@@ -861,6 +869,7 @@ class RuletaPredictor {
     this.posicionAbierta = null;
     if (!completo) return;
     this.registro = filas.slice(-MAX_REGISTRO);
+    this.pistas.forEach((p) => { p.desde += primera - 1; });
     this.totalTiradasContador = primera + filas.length - 1;
     this.saldoMartingala = this.registro.at(-1)[COL.saldo];
     const visibles = this.registro.slice(-MAX_HISTORIAL_REGISTROS);
@@ -1775,6 +1784,8 @@ const renderApuestas = () => {
 const VENTANAS = [37, 100, 200, 500];
 let pruebaCalor = { clave: null, filas: [] };
 
+let renderLaboratorio = () => {};
+
 const renderCalor = () => {
   const numeros = predictor.registro.map((f) => f[COL.numero]);
   const r = ranking(numeros, Number($('calorVentana').value), predictor.casillas);
@@ -1851,14 +1862,37 @@ const exportarCSV = () => {
   logMessage(`CSV exportado con ${miles(reg.length)} tiradas.`, 'success');
 };
 
+// Busca en todas las mesas si estas tiradas ya estaban
+const mesaRepetida = (numeros) => {
+  for (const m of mesas.lista) {
+    let viejas = [];
+    try {
+      viejas = m.id === mesas.activa ? predictor.registro : JSON.parse(localStorage.getItem(claveMesa(m.id)))?.registro ?? [];
+    } catch { /* mesa ilegible */ }
+    const repetidas = tiradasRepetidas(numeros, viejas.map((f) => f[COL.numero]));
+    if (repetidas) return { nombre: m.nombre, repetidas };
+  }
+  return null;
+};
+
 const importarCSV = async (file) => {
   const datos = leerCSV(await file.text());
   if (!datos) {
     alert('Ese archivo no tiene una columna "Número" con tiradas de 0 a 36.');
     return;
   }
+  const numeros = datos.filas.map((f) => f[COL.numero]);
+  const copia = mesaRepetida(numeros);
+  if (copia && !confirm(`${miles(copia.repetidas)} de estas ${miles(numeros.length)} tiradas ya están en "${copia.nombre}". ¿Importarlas de todos modos? No servirán para confirmar pistas.`)) return;
   // Si la mesa ya tiene datos, el archivo entra en una mesa nueva
-  if (predictor.registro.length) crearMesa(file.name.replace(/\.csv$/i, '').slice(0, 40));
+  const pistas = predictor.pistas;
+  if (predictor.registro.length) {
+    crearMesa(file.name.replace(/\.csv$/i, '').slice(0, 40));
+    // Un patrón se puede confirmar en otra mesa; una zona del cilindro, no
+    if (!copia) predictor.pistas = pistas.filter((p) => !esDeCilindro(p.clave)).map((p) => ({ ...p, desde: 0 }));
+  } else if (copia) {
+    predictor.pistas = [];
+  }
   predictor.actualizarConfig({ tipoRuleta: datos.americana ? 'Americana' : 'Europea' });
   predictor.restaurarCSV(datos);
   saveState();
@@ -1922,12 +1956,13 @@ const refreshUI = () => {
   renderSesgo();
   renderApuestas();
   renderCalor();
+  renderLaboratorio();
   updateLastSync();
 };
 
 const resetSession = () => {
   if (predictor.historialNumeros.length > 0) {
-    const confirmReset = window.confirm('¿Reiniciar esta mesa? Se borran todas sus tiradas, el patrón y el saldo. Exporta el CSV antes si las quieres conservar.');
+    const confirmReset = window.confirm('¿Reiniciar esta mesa? Se borran todas sus tiradas, las pistas y el saldo. Exporta el CSV antes si las quieres conservar.');
     if (!confirmReset) return;
   }
   setHeroLevel('Reiniciando sesión...');
@@ -2291,6 +2326,12 @@ const init = () => {
   cargarMesas();
   loadState();
   initFusion();
+  renderLaboratorio = iniciarLaboratorio({
+    predictor,
+    cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),
+    guardar: saveState,
+    avisar: logMessage
+  });
 
   const statusMessage = predictor.historialNumeros.length
     ? 'Sesión restaurada desde almacenamiento local'

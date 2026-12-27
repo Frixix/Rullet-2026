@@ -9,6 +9,9 @@ App web para registrar tiradas de ruleta, medir la estrategia C-D-E con martinga
 - **Estadística:** acierto, resultado, retorno, peor caída y pérdidas seguidas, por señal y por etapa.
 - **Detector de ruleta desviada:** revisa números y zonas de 3, 5 y 9 vecinos en el orden real del cilindro.
 - **Calientes y fríos:** los 5 más y menos frecuentes, y una prueba de si seguirlos habría dado ganancia.
+- **Buscador de patrones:** prueba cientos de reglas en el 60 % de las tiradas y examina las 5 mejores en el 40 % restante.
+- **Pistas en confirmación:** fija la meta antes de empezar y solo cuenta tiradas nuevas.
+- **Calidad de los datos:** avisa de tiradas copiadas o inventadas y de un posible cambio de cilindro.
 - **Ruleta europea o americana:** la americana incluye el 00.
 - **CSV:** exporta todas las tiradas y vuelve a importarlas. También lee los CSV de la app vieja.
 
@@ -17,6 +20,9 @@ App web para registrar tiradas de ruleta, medir la estrategia C-D-E con martinga
 - `docs/index.html`: la página.
 - `docs/main.js`: motor de patrones, apuestas e interfaz.
 - `docs/sesgo.js`: detector de ruleta desviada.
+- `docs/buscador.js`: reglas, búsqueda con examen y veredicto de las pistas.
+- `docs/calidad.js`: revisión de datos y de cambio de cilindro.
+- `docs/laboratorio.js`: pantalla del laboratorio.
 - `docs/calor.js`: números calientes y fríos.
 - `docs/datos/tiradas_2021.csv`: 1.749 tiradas de ruleta americana anotadas a mano en noviembre de 2021.
 - `docs/registro.js`: estadística de apuestas y CSV.
@@ -37,6 +43,12 @@ Compara cada zona con la frecuencia que hace falta para ganar (el pleno paga 35 
 
 - **Sospechosa** (z > 3,55): también le pasa a cerca de 1 de cada 10 ruletas sanas.
 - **Confirmada** (z > 4,3): le pasa a menos de 1 de cada 100.
+
+## Cómo se evita encontrar patrones falsos
+
+- El examen usa tiradas que la búsqueda no vio. En 400 ruletas sanas simuladas de 3.000 tiradas, el 3 % dio un falso hallazgo.
+- El veredicto de una pista se calcula una sola vez, al llegar a la meta. Una pista falsa se confirma como mucho 1 de cada 20 veces.
+- Las tiradas que ya están en otra mesa no sirven para confirmar.
 
 ## Límites
 

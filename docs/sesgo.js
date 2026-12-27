@@ -35,7 +35,7 @@ export const contarNumeros = (numeros, casillas) => {
 
 // Probabilidad de ver un desequilibrio general así o mayor en una ruleta sana
 // (chi-cuadrado, aproximación de Wilson-Hilferty)
-const pChi = (x, grados) => {
+export const pChi = (x, grados) => {
   const g = 2 / (9 * grados);
   const z = (Math.cbrt(x / grados) - (1 - g)) / Math.sqrt(g);
   const t = 1 / (1 + 0.2316419 * Math.abs(z));
@@ -81,4 +81,26 @@ export const analizarSesgo = (conteos, cilindro) => {
   else if (mejor.z > Z_SOSPECHA) estado = 'sospecha';
 
   return { total, estado, pGlobal: pChi(chi, casillas - 1), mejor };
+};
+
+// Confianza de que exista un número rentable, según el más frecuente (criterio de Ethier):
+// se compara con 36 números que salieran justo lo necesario para no perder.
+const Z_95 = 2.985;
+export const confianzaEthier = (conteos) => {
+  const total = conteos.reduce((a, b) => a + b, 0);
+  if (!total) return null;
+  const numero = conteos.indexOf(Math.max(...conteos));
+  const q = 1 / 36;
+  const sd = Math.sqrt(q * (1 - q));
+  const p = conteos[numero] / total;
+  const z = (p - q) * Math.sqrt(total) / sd;
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const cola = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) *
+    t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  const debajo = z > 0 ? 1 - cola : cola;
+  return {
+    numero, veces: conteos[numero], cadaCuantas: total / conteos[numero],
+    confianza: debajo ** 36,
+    tiradasPara95: p > q ? Math.ceil((Z_95 * sd / (p - q)) ** 2) : null
+  };
 };
