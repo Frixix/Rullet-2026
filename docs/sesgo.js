@@ -5,9 +5,16 @@
 // ─────────────────────────────────────────────
 
 // Orden real de los números en el cilindro europeo
-export const CILINDRO = [
+export const CILINDRO_EUROPEO = [
   0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
   5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
+];
+
+// El doble cero se guarda como 37
+export const DOBLE_CERO = 37;
+export const CILINDRO_AMERICANO = [
+  0, 28, 9, 26, 30, 11, 7, 20, 32, 17, 5, 22, 34, 15, 3, 24, 36, 13, 1,
+  DOBLE_CERO, 27, 10, 25, 29, 12, 8, 19, 31, 18, 6, 21, 33, 16, 4, 23, 35, 14, 2
 ];
 
 export const MIN_TIRADAS = 1000;
@@ -20,28 +27,29 @@ const TAMANOS = [1, 3, 5, 9]; // números vecinos por zona
 export const Z_CONFIRMADO = 4.3;
 export const Z_SOSPECHA = 3.55;
 
-export const contarNumeros = (numeros) => {
-  const c = new Array(37).fill(0);
-  numeros.forEach((n) => { if (n >= 0 && n <= 36) c[n]++; });
+export const contarNumeros = (numeros, casillas) => {
+  const c = new Array(casillas).fill(0);
+  numeros.forEach((n) => { if (n >= 0 && n < casillas) c[n]++; });
   return c;
 };
 
 // Probabilidad de ver un desequilibrio general así o mayor en una ruleta sana
-// (chi-cuadrado con 36 grados de libertad, aproximación de Wilson-Hilferty)
-const pChi = (x) => {
-  const g = 2 / (9 * 36);
-  const z = (Math.cbrt(x / 36) - (1 - g)) / Math.sqrt(g);
+// (chi-cuadrado, aproximación de Wilson-Hilferty)
+const pChi = (x, grados) => {
+  const g = 2 / (9 * grados);
+  const z = (Math.cbrt(x / grados) - (1 - g)) / Math.sqrt(g);
   const t = 1 / (1 + 0.2316419 * Math.abs(z));
   const cola = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) *
     t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
   return z > 0 ? cola : 1 - cola;
 };
 
-export const analizarSesgo = (conteos) => {
+export const analizarSesgo = (conteos, cilindro) => {
+  const casillas = cilindro.length;
   const total = conteos.reduce((a, b) => a + b, 0);
   if (!total) return { total: 0, estado: 'sin-datos', pGlobal: 1, mejor: null };
 
-  const esperado = total / 37;
+  const esperado = total / casillas;
   const chi = conteos.reduce((s, c) => s + (c - esperado) ** 2 / esperado, 0);
 
   let mejor = null;
@@ -49,8 +57,8 @@ export const analizarSesgo = (conteos) => {
     // k/36 es la frecuencia que hay que superar para ganar: el pleno paga 35 a 1
     const equilibrio = k / 36;
     const sd = Math.sqrt(total * equilibrio * (1 - equilibrio));
-    for (let i = 0; i < 37; i++) {
-      const numeros = Array.from({ length: k }, (_, j) => CILINDRO[(i + j) % 37]);
+    for (let i = 0; i < casillas; i++) {
+      const numeros = Array.from({ length: k }, (_, j) => cilindro[(i + j) % casillas]);
       const veces = numeros.reduce((s, n) => s + conteos[n], 0);
       const z = (veces - total * equilibrio) / sd;
       if (!mejor || z > mejor.z) mejor = { numeros, veces, z, k };
@@ -72,5 +80,5 @@ export const analizarSesgo = (conteos) => {
   else if (mejor.z > Z_CONFIRMADO) estado = 'confirmado';
   else if (mejor.z > Z_SOSPECHA) estado = 'sospecha';
 
-  return { total, estado, pGlobal: pChi(chi), mejor };
+  return { total, estado, pGlobal: pChi(chi, casillas - 1), mejor };
 };

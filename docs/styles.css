@@ -1485,7 +1485,7 @@ body {
 .mesa-bar__acciones, .csv-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.panel--sesgo, .panel--apuestas, .mesa-bar + .grid { margin-bottom: 1.6rem; }
+.panel--sesgo, .panel--calor, .panel--apuestas, .mesa-bar + .grid { margin-bottom: 1.6rem; }
 .panel--sesgo[data-estado="confirmado"] { border-color: var(--accent-volt); }
 .panel--sesgo[data-estado="confirmado"] h2 { color: var(--accent-volt); }
 .panel--sesgo[data-estado="sospecha"] h2 { color: var(--status-warning); }
@@ -1501,7 +1501,7 @@ body {
 
 .cil-titulo { font-size: 0.85rem; color: var(--text-secondary); margin: 0 0 0.6rem; }
 .cil-marco { overflow-x: auto; padding-bottom: 0.5rem; }
-.cilindro { display: grid; grid-template-columns: repeat(37, minmax(18px, 1fr)); gap: 3px; min-width: 760px; position: relative; }
+.cilindro { display: grid; grid-template-columns: repeat(var(--casillas, 37), minmax(18px, 1fr)); gap: 3px; min-width: 760px; position: relative; }
 .cilindro::after {
   content: "";
   position: absolute;
@@ -1549,3 +1549,27 @@ body {
   .roulette-pad button { order: var(--n); min-height: 44px; }
   .roulette-pad button.num-green { order: -1; }
 }
+
+/* ── CALIENTES Y FRÍOS ── */
+.roulette-pad button[hidden] { display: none; }
+.panel--calor h3 { font-size: 1rem; margin: 1.4rem 0 0.7rem; }
+.panel--calor select {
+  min-height: 44px;
+  background: var(--bg-input);
+  color: #fff;
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+  padding: 0 0.8rem;
+  font: 600 1rem var(--font-sans);
+}
+.calor { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; }
+.calor li { text-align: center; }
+.calor b { display: block; padding: 0.7rem 0; border-radius: 8px; font-size: 1.3rem; background: var(--roulette-black); border: 1px solid var(--border-medium); }
+.calor b.rojo { background: var(--roulette-red); }
+.calor b.verde { background: var(--roulette-green-dark); }
+.calor span { display: block; margin-top: 0.4rem; font-size: 0.85rem; font-weight: 600; }
+.calor small { display: block; font-size: 0.75rem; color: var(--text-secondary); }
+.tabla-calor { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.tabla-calor th, .tabla-calor td { text-align: right; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--border-subtle); }
+.tabla-calor th:first-child { text-align: left; }
+.tabla-calor thead th { color: var(--text-secondary); }

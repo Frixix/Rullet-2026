@@ -1,17 +1,17 @@
-import { CILINDRO, MIN_TIRADAS, contarNumeros, analizarSesgo } from './sesgo.js';
-import { COL, NOMBRE_SENAL, estadisticaApuestas, crearCSV, leerCSV } from './registro.js';
+import { CILINDRO_EUROPEO, CILINDRO_AMERICANO, DOBLE_CERO, MIN_TIRADAS, contarNumeros, analizarSesgo } from './sesgo.js';
+import { ranking, probarSeguimiento } from './calor.js';
+import { COL, NOMBRE_SENAL, estadisticaApuestas, crearCSV, leerCSV, etiqueta } from './registro.js';
 
 const STORAGE_KEY = 'ruletaPredictorState';
 const DEFAULT_LATEST_MESSAGE = 'Ningún número registrado aún.';
 const MAX_HISTORIAL_REGISTROS = 1000;
 const MAX_REGISTRO = 20000; // tiradas completas por mesa (detector y CSV)
-const PROB_SIMPLE = 18 / 37; // rojo, negro, par o impar: siempre 48,65 %
 
 // ─────────────────────────────────────────────
 // COLORES OFICIALES DE RULETA EUROPEA (0 - 36)
 // ─────────────────────────────────────────────
 const RULETA_COLORES = {
-  0: 'verde',
+  0: 'verde', [DOBLE_CERO]: 'verde',
   1: 'rojo', 2: 'negro', 3: 'rojo', 4: 'negro', 5: 'rojo', 6: 'negro',
   7: 'rojo', 8: 'negro', 9: 'rojo', 10: 'negro', 11: 'negro', 12: 'rojo',
   13: 'negro', 14: 'rojo', 15: 'negro', 16: 'rojo', 17: 'negro', 18: 'rojo',
@@ -71,6 +71,10 @@ class RuletaPredictor {
   constructor() {
     this.resetState();
   }
+
+  get americana() { return this.config.tipoRuleta === 'Americana'; }
+  get casillas() { return this.americana ? 38 : 37; }
+  get probSimple() { return 18 / this.casillas; } // rojo, negro, par o impar
 
   calcularNivelesMartingala(base, cantidad = 4) {
     const b = Number(base) || 1000;
@@ -136,7 +140,7 @@ class RuletaPredictor {
     this.ultimoPatronResultado = state.ultimoPatronResultado || null;
 
     // Configuración
-    this.config = { ...this.getDefaultConfig(), ...state.config, tipoRuleta: 'Europea' };
+    this.config = { ...this.getDefaultConfig(), ...state.config };
     // Sesiones guardadas antes del registro completo: se rescata lo que hay
     this.registro = Array.isArray(state.registro)
       ? state.registro
@@ -198,7 +202,7 @@ class RuletaPredictor {
     let docena = 'cero';
     let columna = 'cero';
 
-    if (numero > 0) {
+    if (numero > 0 && numero !== DOBLE_CERO) {
       paridad = numero % 2 === 0 ? 'par' : 'impar';
       rango = numero <= 18 ? 'falta' : 'pasa';
       docena = Math.ceil(numero / 12);
@@ -214,13 +218,13 @@ class RuletaPredictor {
     const colorReal = this.getColor(numero);
 
     // Si cae 0, el patrón secuencial se reinicia automáticamente (factor disyuntor de la casa)
-    if (numero === 0) {
+    if (colorReal === 'verde') {
       this.patronActivo = false;
       this.patronNumeroOrigen = null;
       this.patronActual = [];
       this.etapaActual = 0;
       const res = {
-        mensaje: 'Aparición del 0 (Verde). Margen de la casa aplicado. Secuencia C-D-E reiniciada.',
+        mensaje: 'Salió verde. Margen de la casa aplicado. Secuencia C-D-E reiniciada.',
         acierto: null,
         etapa: null,
         completo: false,
@@ -382,15 +386,15 @@ class RuletaPredictor {
       }
     }
 
-    const pSimple = 18 / 37;
+    const pSimple = this.probSimple;
     const probColor = ultimo.color === 'verde'
-      ? Math.pow(1 / 37, countColor)
+      ? Math.pow(1 - 2 * pSimple, countColor)
       : Math.pow(pSimple, countColor);
     const probParidad = Math.pow(pSimple, countParidad);
     const probRango = Math.pow(pSimple, countRango);
 
     // La racha ya salió: la próxima tirada no la recuerda
-    const probContrario = (PROB_SIMPLE * 100).toFixed(2);
+    const probContrario = (this.probSimple * 100).toFixed(2);
 
     const formatProb = (p) => {
       const pct = p * 100;
@@ -431,7 +435,7 @@ class RuletaPredictor {
     const total = this.historialNumeros.length;
     if (!total) return { local: 0, macro: 0 };
 
-    const p = 18 / 37;
+    const p = this.probSimple;
     const windowSize = Math.min(20, total);
     const windowItems = this.historialNumeros.slice(-windowSize);
 
@@ -478,14 +482,14 @@ class RuletaPredictor {
   // ─────────────────────────────────────────────
   calcularEstadisticasCero() {
     const total = this.historialNumeros.length;
-    if (!total) return { count: 0, gap: 0, ratio: '0.0', expectedRatio: '2.70' };
+    if (!total) return { count: 0, gap: 0, ratio: '0.0', expectedRatio: this.americana ? '5.26' : '2.70' };
 
     let count = 0;
     let gap = 0;
     let zeroFound = false;
 
     for (let i = total - 1; i >= 0; i--) {
-      if (this.historialNumeros[i].numero === 0) {
+      if (this.historialNumeros[i].color === 'verde') {
         count++;
         zeroFound = true;
       } else if (!zeroFound) {
@@ -495,7 +499,7 @@ class RuletaPredictor {
     if (!zeroFound) gap = total;
 
     const ratio = ((count / total) * 100).toFixed(1);
-    return { count, gap, ratio, expectedRatio: '2.70' };
+    return { count, gap, ratio, expectedRatio: this.americana ? '5.26' : '2.70' };
   }
 
   // ─────────────────────────────────────────────
@@ -550,13 +554,13 @@ class RuletaPredictor {
     const colorEsperadoE = enEtapaE ? this.patronActual[2]?.toUpperCase() : null;
     const colorEsperadoD = enEtapaD ? this.patronActual[1]?.toUpperCase() : null;
 
-    // 1. CASO CERO (0)
-    if (nuevoNumero === 0) {
+    // 1. CASO CERO (0 y 00)
+    if (rColor.tipo === 'verde') {
       signal = 'ESPERAR';
       target = null;
       riesgo = 'MEDIO';
-      diagnostico = `Aparición del Cero (0). Se aplicó la absorción del margen de la casa (2.70%). Simetrías suspendidas temporalmente.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → #0 Verde | Disrupción por Cero. Filtro: [ESPERAR].`;
+      diagnostico = `Aparición del ${etiqueta(nuevoNumero)}. Se aplicó la absorción del margen de la casa (${this.americana ? '5.26' : '2.70'}%). Simetrías suspendidas temporalmente.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador} → #${etiqueta(nuevoNumero)} Verde | Disrupción por Cero. Filtro: [ESPERAR].`;
     }
     // 2. CONFLUENCIA MÁXIMA: ETAPA E + RACHA DE VARIANZA ALINEADA
     else if (enEtapaE && esRachaColorSignificativa && targetOpuestoColor === colorEsperadoE) {
@@ -618,7 +622,7 @@ class RuletaPredictor {
       target = null;
       riesgo = 'BAJO';
       diagnostico = `FILTRO DE FRENO ACTIVO: Distribución dentro de varianza ordinaria (|Z| = ${Math.abs(zScores.local)}σ). Preservar capital y evitar apuestas no autorizadas hasta superar umbral (Racha ≥ ${umbralRacha} o avance a Etapa E).`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → #${nuevoNumero} ${rColor.tipo.toUpperCase()} | Racha: ${rColor.count} | Filtro: [ESPERAR].`;
+      mensajeLog = `Tirada #${this.totalTiradasContador} → #${etiqueta(nuevoNumero)} ${rColor.tipo.toUpperCase()} | Racha: ${rColor.count} | Filtro: [ESPERAR].`;
     }
 
     return {
@@ -720,6 +724,7 @@ class RuletaPredictor {
     const previousBalance = this.saldoMartingala;
     const apuestaEnJuego = this.config.usarMartingala ? this.posicionAbierta : null;
     this.deshacer = this.copiaEstado();
+    const etapaPendiente = this.patronActivo ? ['C', 'D', 'E'][this.etapaActual] : null;
 
     // 1. Resolver posición previa en juego
     const martingala = this.procesarApuestaCondicional(props);
@@ -772,9 +777,10 @@ class RuletaPredictor {
     this.recordBalanceStep(previousBalance, martingala, this.totalTiradasContador);
 
     this.registro.push([
-      numero, Date.now(), resultadoPatron.etapa, resultadoPatron.acierto,
+      // Un cero también es un fallo de la etapa que se esperaba
+      numero, Date.now(), resultadoPatron.etapa ?? etapaPendiente, resultadoPatron.etapa || !etapaPendiente ? resultadoPatron.acierto : false,
       apuestaEnJuego?.origen ?? null, apuestaEnJuego?.target ?? null, martingala?.monto ?? 0,
-      martingala ? martingala.acierto : null, this.saldoMartingala, analisis.signal, analisis.target
+      martingala ? martingala.acierto : null, this.saldoMartingala, analisis.signal, analisis.target, 0
     ]);
     if (this.registro.length > MAX_REGISTRO) this.registro.shift();
 
@@ -818,18 +824,42 @@ class RuletaPredictor {
     return quitado?.[COL.numero] ?? null;
   }
 
+  // Vuelve a pasar tiradas por el motor, respetando fechas y cortes de sesión
+  repetir(filas) {
+    filas.forEach((f) => {
+      if (f[COL.sesion]) {
+        this.patronActivo = false;
+        this.patronActual = [];
+        this.etapaActual = 0;
+        this.posicionAbierta = null;
+      }
+      this.agregarNumero(f[COL.numero]);
+      const fila = this.registro.at(-1);
+      fila[COL.fecha] = f[COL.fecha];
+      fila[COL.sesion] = f[COL.sesion] ?? 0;
+      this.historialNumeros.at(-1).timestamp = f[COL.fecha] ? new Date(f[COL.fecha]).toISOString() : null;
+    });
+    this.deshacer = null;
+  }
+
+  // Prueba la configuración actual sobre todas las tiradas ya registradas
+  resimular() {
+    const filas = this.registro;
+    const config = { ...this.config, usarMartingala: true };
+    this.resetState();
+    this.actualizarConfig(config);
+    this.apuestaActual = this.config.nivelesMartingala[0];
+    this.repetir(filas);
+  }
+
   // Carga un CSV: repite los números y conserva fechas, apuestas y saldo originales
   restaurarCSV({ filas, completo, primera }) {
     const usaba = this.config.usarMartingala;
     this.config.usarMartingala = false;
-    filas.slice(-MAX_REGISTRO).forEach((f) => this.agregarNumero(f[COL.numero]));
+    this.repetir(filas.slice(-MAX_REGISTRO));
     this.config.usarMartingala = usaba;
     this.posicionAbierta = null;
-    this.deshacer = null;
-    if (!completo) {
-      this.registro.forEach((f) => { f[COL.fecha] = 0; });
-      return;
-    }
+    if (!completo) return;
     this.registro = filas.slice(-MAX_REGISTRO);
     this.totalTiradasContador = primera + filas.length - 1;
     this.saldoMartingala = this.registro.at(-1)[COL.saldo];
@@ -1226,7 +1256,7 @@ const renderCopilot = (analisis) => {
       }
     }
     if (elements.copilotZeroRatio) {
-      elements.copilotZeroRatio.textContent = `Obs: ${c.ratio}% | Esp: 2.70% (${c.count} ceros)`;
+      elements.copilotZeroRatio.textContent = `Obs: ${c.ratio}% | Esp: ${c.expectedRatio}% (${c.count} ceros)`;
     }
   }
 
@@ -1306,7 +1336,7 @@ const renderStats = (stats) => {
   } else {
     topNumeros.slice(0, 5).forEach((item) => {
       const li = document.createElement('li');
-      li.textContent = `#${item.numero} (${item.veces} veces)`;
+      li.textContent = `#${etiqueta(item.numero)} (${item.veces} veces)`;
       elements.topNumbersList.appendChild(li);
     });
   }
@@ -1328,7 +1358,7 @@ const renderHistory = (historial) => {
     const time = item.timestamp ? new Date(item.timestamp).toLocaleTimeString('es-CO') : 'Sin hora';
     li.innerHTML = `
       <div>
-        <strong>#${item.numero}</strong>
+        <strong>#${etiqueta(item.numero)}</strong>
         <span>${time}</span>
       </div>
       <span class="history-color ${item.color}">${item.color}</span>
@@ -1660,16 +1690,18 @@ const VEREDICTO = {
 };
 
 const renderSesgo = () => {
-  const conteos = contarNumeros(predictor.registro.map((f) => f[COL.numero]));
-  const s = analizarSesgo(conteos);
+  const cilindro = predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO;
+  const conteos = contarNumeros(predictor.registro.map((f) => f[COL.numero]), predictor.casillas);
+  const s = analizarSesgo(conteos, cilindro);
+  if ($('dobleCero')) $('dobleCero').hidden = !predictor.americana;
   const m = s.mejor;
   $('sesgoPanel').dataset.estado = s.estado;
   $('sesgoTitulo').textContent = VEREDICTO[s.estado][0];
   $('sesgoTexto').textContent = VEREDICTO[s.estado][1](s);
   $('sesgoProgreso').style.width = `${Math.min(100, (s.total / MIN_TIRADAS) * 100)}%`;
   $('sesgoTotal').textContent = miles(s.total);
-  $('sesgoZona').textContent = m ? m.numeros.join(' · ') : '—';
-  $('sesgoZonaVeces').textContent = m ? `${miles(m.veces)} veces, lo normal son ${miles(s.total * m.k / 37)}` : 'Sin datos';
+  $('sesgoZona').textContent = m ? m.numeros.map(etiqueta).join(' · ') : '—';
+  $('sesgoZonaVeces').textContent = m ? `${miles(m.veces)} veces, lo normal son ${miles(s.total * m.k / predictor.casillas)}` : 'Sin datos';
   $('sesgoVentaja').textContent = m ? conSigno(m.ventaja) : '—';
   $('sesgoPiso').textContent = m && s.total >= MIN_TIRADAS ? conSigno(m.piso) : '—';
   $('sesgoGlobal').textContent = s.total >= 185 ? pct(s.pGlobal) : '—';
@@ -1680,19 +1712,20 @@ const renderSesgo = () => {
 
   const maximo = Math.max(...conteos, (s.total / 36) * 1.6, 1);
   const zona = new Set(m?.numeros);
-  $('cilindro').replaceChildren(...CILINDRO.map((n) => {
+  $('cilindro').replaceChildren(...cilindro.map((n) => {
     const col = document.createElement('div');
     col.className = `cil ${predictor.getColor(n)}${s.total && zona.has(n) ? ' en-zona' : ''}`;
-    col.title = `${n}: ${conteos[n]} veces`;
+    col.title = `${etiqueta(n)}: ${conteos[n]} veces`;
     const barra = document.createElement('i');
     barra.style.height = `${(conteos[n] / maximo) * 100}%`;
     const caja = document.createElement('div');
     caja.append(barra);
     const num = document.createElement('b');
-    num.textContent = n;
+    num.textContent = etiqueta(n);
     col.append(caja, num);
     return col;
   }));
+  $('cilindro').style.setProperty('--casillas', cilindro.length);
   $('cilindro').style.setProperty('--meta-px', `${(s.total / 36 / maximo) * 110}px`);
 };
 
@@ -1723,7 +1756,7 @@ const renderApuestas = () => {
     ? senales.map(([k, v]) => fila([NOMBRE_SENAL[k] ?? 'Otra', miles(v.apuestas), pct(v.aciertos / v.apuestas), formatCurrency(v.neto, true)]))
     : [fila(['Sin apuestas simuladas', '—', '—', '—'])]));
   $('apEtapas').replaceChildren(...Object.entries(e.etapas).map(([k, [ok, n]]) =>
-    fila([`Etapa ${k}`, miles(n), n ? pct(ok / n) : '—', k === 'C' ? 'La inicia el número' : '48,6 % por azar'])));
+    fila([`Etapa ${k}`, miles(n), n ? pct(ok / n) : '—', k === 'C' ? 'La inicia el número' : `${pct(predictor.probSimple)} por azar`])));
 
   const margen = t.apuestas ? 1.96 * Math.sqrt(tasa * (1 - tasa) / t.apuestas) : 0;
   $('apLectura').textContent = !predictor.config.usarMartingala && !t.apuestas
@@ -1734,12 +1767,79 @@ const renderApuestas = () => {
         ? `Acierto por encima del 50 %, con margen de ±${pct(margen)}. Si el detector no confirma sesgo, sigue midiendo: al revisar muchas veces, la suerte también llega aquí.`
         : `Margen de ±${pct(margen)}. Aún no hay prueba de que supere el 50 % necesario para ganar.`;
   $('exportarBtn').disabled = !predictor.registro.length;
+  $('resimularBtn').disabled = !predictor.registro.length;
+  $('apAzar').textContent = `Por azar: ${pct(2 * predictor.probSimple - 1)}`;
+};
+
+// ── CALIENTES Y FRÍOS ──
+const VENTANAS = [37, 100, 200, 500];
+let pruebaCalor = { clave: null, filas: [] };
+
+const renderCalor = () => {
+  const numeros = predictor.registro.map((f) => f[COL.numero]);
+  const r = ranking(numeros, Number($('calorVentana').value), predictor.casillas);
+  const pintar = (id, lista) => $(id).replaceChildren(...lista.map((d) => {
+    const li = document.createElement('li');
+    const b = document.createElement('b');
+    b.className = predictor.getColor(d.numero);
+    b.textContent = etiqueta(d.numero);
+    const t = document.createElement('span');
+    t.textContent = `${miles(d.veces)} ${d.veces === 1 ? 'vez' : 'veces'}`;
+    const h = document.createElement('small');
+    h.textContent = d.sinSalir === 0 ? 'Acaba de salir' : `Hace ${miles(d.sinSalir)} tiradas`;
+    li.append(b, t, h);
+    return li;
+  }));
+  pintar('calientes', numeros.length ? r.calientes : []);
+  pintar('frios', numeros.length ? r.frios : []);
+  $('calorTexto').textContent = numeros.length
+    ? `En ${miles(r.usadas)} tiradas, lo normal es que cada número salga ${r.esperado.toLocaleString('es-CO', { maximumFractionDigits: 1 })} veces.`
+    : 'Registra tiradas o carga un CSV para ver los números.';
+
+  const clave = `${mesas.activa}:${predictor.totalTiradasContador}:${numeros.length}:${numeros.at(-1)}:${predictor.casillas}`;
+  if (pruebaCalor.clave !== clave) {
+    pruebaCalor = { clave, filas: VENTANAS.map((v) => probarSeguimiento(numeros, v, predictor.casillas)) };
+  }
+  const celda = (x, n) => (n ? `${conSigno(x.retorno)} (${conSigno(x.bajo)} a ${conSigno(x.alto)})` : '—');
+  $('calorPrueba').replaceChildren(...pruebaCalor.filas.map((f) => {
+    const tr = document.createElement('tr');
+    [`Últimas ${f.ventana}`, miles(f.jugadas), celda(f.calientes, f.jugadas), celda(f.frios, f.jugadas)].forEach((c, i) => {
+      const td = document.createElement(i ? 'td' : 'th');
+      td.textContent = c;
+      tr.append(td);
+    });
+    return tr;
+  }));
+  const claro = pruebaCalor.filas.filter((f) => f.jugadas >= 500 && (f.calientes.bajo > 0 || f.frios.bajo > 0));
+  $('calorLectura').textContent = numeros.length < 537
+    ? 'Con menos de 500 jugadas de prueba, estos retornos son casi todo suerte.'
+    : claro.length
+      ? 'Alguna ventana queda completa por encima de cero. Compruébalo con tiradas nuevas: al mirar 8 resultados, alguno puede salir así por suerte.'
+      : 'Ninguna ventana queda completa por encima de cero: seguir calientes o fríos no muestra ventaja en esta mesa.';
+};
+
+const cargarDatos2021 = async () => {
+  try {
+    const res = await fetch('datos/tiradas_2021.csv');
+    if (!res.ok) throw new Error(res.status);
+    await importarCSV(new File([await res.text()], 'Mis tiradas 2021.csv'));
+  } catch (error) {
+    logMessage('No se pudieron cargar las tiradas de 2021. Revisa la conexión.', 'error');
+  }
+};
+
+const resimular = () => {
+  if (!confirm('Se vuelve a calcular la estrategia sobre todas las tiradas de esta mesa con la configuración actual. Las apuestas simuladas anteriores se reemplazan. ¿Seguir?')) return;
+  predictor.resimular();
+  saveState();
+  refreshUI();
+  logMessage(`Estrategia recalculada sobre ${miles(predictor.registro.length)} tiradas.`, 'success');
 };
 
 const exportarCSV = () => {
   const reg = predictor.registro;
   const primera = predictor.totalTiradasContador - reg.length + 1;
-  const csv = crearCSV(reg, primera, (n) => predictor.getColor(n));
+  const csv = crearCSV(reg, primera, (n) => predictor.getColor(n), predictor.config.tipoRuleta);
   const nombre = mesas.lista.find((m) => m.id === mesas.activa).nombre.replace(/[^\p{L}\d]+/gu, '_');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -1759,6 +1859,7 @@ const importarCSV = async (file) => {
   }
   // Si la mesa ya tiene datos, el archivo entra en una mesa nueva
   if (predictor.registro.length) crearMesa(file.name.replace(/\.csv$/i, '').slice(0, 40));
+  predictor.actualizarConfig({ tipoRuleta: datos.americana ? 'Americana' : 'Europea' });
   predictor.restaurarCSV(datos);
   saveState();
   refreshUI();
@@ -1770,7 +1871,7 @@ const deshacerTirada = () => {
   if (n === null) return;
   saveState();
   refreshUI();
-  logMessage(`Se borró la última tirada (#${n}).`, 'warn');
+  logMessage(`Se borró la última tirada (#${etiqueta(n)}).`, 'warn');
 };
 
 const initFusion = () => {
@@ -1795,6 +1896,9 @@ const initFusion = () => {
     cambiarMesa(mesas.lista[0].id);
   });
   $('deshacerBtn').addEventListener('click', deshacerTirada);
+  $('calorVentana').addEventListener('change', renderCalor);
+  $('resimularBtn').addEventListener('click', resimular);
+  $('datos2021Btn').addEventListener('click', cargarDatos2021);
   $('exportarBtn').addEventListener('click', exportarCSV);
   $('importarCsv').addEventListener('change', async (e) => {
     const file = e.target.files[0];
@@ -1817,6 +1921,7 @@ const refreshUI = () => {
   renderMesas();
   renderSesgo();
   renderApuestas();
+  renderCalor();
   updateLastSync();
 };
 
@@ -1914,6 +2019,16 @@ const buildRoulettePad = () => {
   zeroBtn.dataset.num = 0;
   zeroBtn.addEventListener('click', () => selectNumber(0, zeroBtn));
   pad.appendChild(zeroBtn);
+
+  const doble = document.createElement('button');
+  doble.type = 'button';
+  doble.id = 'dobleCero';
+  doble.textContent = '00';
+  doble.className = 'num-green';
+  doble.dataset.num = DOBLE_CERO;
+  doble.hidden = !predictor.americana;
+  doble.addEventListener('click', () => selectNumber(DOBLE_CERO, doble));
+  pad.appendChild(doble);
 };
 
 const selectNumber = (num, btn) => {
@@ -1924,7 +2039,7 @@ const selectNumber = (num, btn) => {
   const color = RULETA_COLORES[num];
   const label = color === 'rojo' ? 'Rojo' : color === 'negro' ? 'Negro' : 'Verde';
   const display = document.getElementById('selectedDisplay');
-  if (display) display.textContent = `Seleccionado: #${num} — ${label}`;
+  if (display) display.textContent = `Seleccionado: #${etiqueta(num)} — ${label}`;
 };
 
 const handlePadSubmit = () => {
@@ -2032,8 +2147,16 @@ const parseNumbersFromText = (text) => {
   const tokens = targetText.match(/-?\b\d+\b/g) || [];
 
   return tokens
-    .map((v) => Number(v))
-    .filter((v) => Number.isInteger(v) && v >= 0 && v <= 36);
+    .filter((v) => v === '00' || (Number(v) >= 0 && Number(v) <= 36))
+    .map((v) => (v === '00' ? DOBLE_CERO : Number(v)));
+};
+
+// Si aparece un 00, la mesa es americana
+const ajustarRuleta = (numeros) => {
+  if (!predictor.americana && numeros.includes(DOBLE_CERO)) {
+    predictor.actualizarConfig({ tipoRuleta: 'Americana' });
+    logMessage('Hay un 00: la mesa pasó a ruleta americana.', 'warn');
+  }
 };
 
 const handleSimulationUpload = (event) => {
@@ -2058,6 +2181,7 @@ const handleSimulationUpload = (event) => {
     }
 
     setHeroLevel(`Simulando ${numeros.length} tiradas...`);
+    ajustarRuleta(numeros);
     let countAcciones = 0;
     let countCompletados = 0;
 
@@ -2106,6 +2230,7 @@ const handleQuickArraySubmit = () => {
   }
 
   setHeroLevel(`Inyectando lote de ${numeros.length} tiradas...`);
+  ajustarRuleta(numeros);
   let countAcciones = 0;
   let countCompletados = 0;
 

@@ -1,6 +1,6 @@
 # Antigravity Ruleta 2026
 
-App web para registrar tiradas de ruleta europea, medir la estrategia C-D-E con martingala y buscar ruletas físicas desviadas. Funciona en el navegador, sin servidor. Une `Rullet-App` (Python y primera web) con esta versión.
+App web para registrar tiradas de ruleta, medir la estrategia C-D-E con martingala y buscar ruletas físicas desviadas. Funciona en el navegador, sin servidor. Une `Rullet-App` (Python y primera web) con esta versión.
 
 ## Qué hace
 
@@ -8,6 +8,8 @@ App web para registrar tiradas de ruleta europea, medir la estrategia C-D-E con 
 - **Patrón C-D-E y martingala:** apuesta plana o escalonada de 4 o 6 niveles, en todas las señales o solo en Etapa E.
 - **Estadística:** acierto, resultado, retorno, peor caída y pérdidas seguidas, por señal y por etapa.
 - **Detector de ruleta desviada:** revisa números y zonas de 3, 5 y 9 vecinos en el orden real del cilindro.
+- **Calientes y fríos:** los 5 más y menos frecuentes, y una prueba de si seguirlos habría dado ganancia.
+- **Ruleta europea o americana:** la americana incluye el 00.
 - **CSV:** exporta todas las tiradas y vuelve a importarlas. También lee los CSV de la app vieja.
 
 ## Archivos
@@ -15,6 +17,8 @@ App web para registrar tiradas de ruleta europea, medir la estrategia C-D-E con 
 - `docs/index.html`: la página.
 - `docs/main.js`: motor de patrones, apuestas e interfaz.
 - `docs/sesgo.js`: detector de ruleta desviada.
+- `docs/calor.js`: números calientes y fríos.
+- `docs/datos/tiradas_2021.csv`: 1.749 tiradas de ruleta americana anotadas a mano en noviembre de 2021.
 - `docs/registro.js`: estadística de apuestas y CSV.
 - `docs/styles.css`: estilos.
 
@@ -38,4 +42,4 @@ Compara cada zona con la frecuencia que hace falta para ganar (el pleno paga 35 
 
 - Las rachas y el patrón C-D-E no cambian la probabilidad de la siguiente tirada.
 - Se guardan hasta 20.000 tiradas por mesa en el navegador. Exporta el CSV como respaldo.
-- Solo ruleta europea (un cero).
+- Los umbrales del detector se calibraron con ruleta europea. En la americana son más estrictos.

@@ -95,7 +95,7 @@
             <div class="panel__header">
               <div>
                 <p class="eyebrow">Entrada Rápida</p>
-                <h2>Paño de Ruleta (0 al 36)</h2>
+                <h2>Paño de Ruleta</h2>
               </div>
             </div>
             <div id="numberForm" class="number-form">
@@ -305,6 +305,37 @@
           <p class="panel__description" id="sesgoFalta"></p>
         </section>
 
+        <!-- CALIENTES Y FRÍOS -->
+        <section class="panel panel--calor">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Frecuencia de los números</p>
+              <h2>Calientes y fríos</h2>
+            </div>
+            <select id="calorVentana" aria-label="Tiradas que se miran">
+              <option value="37">Últimas 37</option>
+              <option value="100" selected>Últimas 100</option>
+              <option value="200">Últimas 200</option>
+              <option value="500">Últimas 500</option>
+              <option value="0">Todas</option>
+            </select>
+          </header>
+          <p class="panel__description" id="calorTexto"></p>
+          <h3>Los 5 más calientes</h3>
+          <ol class="calor" id="calientes"></ol>
+          <h3>Los 5 más fríos</h3>
+          <ol class="calor" id="frios"></ol>
+          <h3>¿Habría servido seguirlos?</h3>
+          <p class="panel__description" id="calorLectura"></p>
+          <div class="cil-marco">
+            <table class="tabla-calor">
+              <thead><tr><th>Se eligen con</th><th>Jugadas</th><th>Retorno calientes</th><th>Retorno fríos</th></tr></thead>
+              <tbody id="calorPrueba"></tbody>
+            </table>
+          </div>
+          <p class="cil-titulo">Entre paréntesis, el rango probable (95 %). Cada jugada usa solo las tiradas anteriores.</p>
+        </section>
+
         <!-- ESTADÍSTICA DE LA MARTINGALA Y CSV -->
         <section class="panel panel--apuestas">
           <header class="panel__header">
@@ -318,7 +349,7 @@
             <div><span>Apuestas simuladas</span><strong id="apApuestas">0</strong></div>
             <div><span>Acierto</span><strong id="apAcierto">—</strong><small>Necesitas más de 50 %</small></div>
             <div><span>Resultado</span><strong id="apNeto">$0</strong></div>
-            <div><span>Retorno por peso apostado</span><strong id="apRetorno">—</strong><small>Por azar: −2,7 %</small></div>
+            <div><span>Retorno por peso apostado</span><strong id="apRetorno">—</strong><small id="apAzar"></small></div>
             <div><span>Peor caída</span><strong id="apCaida">$0</strong></div>
             <div><span>Pérdidas seguidas</span><strong id="apRacha">0</strong></div>
             <div><span>Mayor apuesta</span><strong id="apMayor">$0</strong></div>
@@ -335,6 +366,8 @@
           </div>
           <div class="csv-acciones">
             <button type="button" class="btn primary" id="exportarBtn" disabled>Exportar CSV</button>
+            <button type="button" class="btn ghost" id="resimularBtn" disabled>Probar la estrategia en estas tiradas</button>
+            <button type="button" class="btn ghost" id="datos2021Btn">Cargar mis tiradas de 2021</button>
             <label class="btn ghost" for="importarCsv">Importar CSV</label>
             <input type="file" id="importarCsv" accept=".csv,text/csv" />
           </div>
@@ -494,8 +527,8 @@
           <div class="simulation__notes">
             <h3>Principios de Operación Estratégica</h3>
             <ul id="suggestionsList">
-              <li>Una racha no cambia la próxima tirada: rojo, negro, par e impar siguen en 48,65 %.</li>
-              <li>La martingala cambia el tamaño de las pérdidas, no la ventaja de la casa (2,70 %).</li>
+              <li>Una racha no cambia la próxima tirada: rojo, negro, par e impar siguen igual (48,65 % en la europea, 47,37 % en la americana).</li>
+              <li>La martingala cambia el tamaño de las pérdidas, no la ventaja de la casa.</li>
               <li>La única señal con ventaja posible es una ruleta física desviada, confirmada con miles de tiradas.</li>
             </ul>
           </div>
@@ -522,7 +555,8 @@
           <label>
             Tipo de Ruleta
             <select id="tipoRuleta" name="tipoRuleta">
-              <option value="Europea">Europea (0 al 36 - 1 Cero / Margen 2.70%)</option>
+              <option value="Europea">Europea (un cero, margen 2,70 %)</option>
+              <option value="Americana">Americana (0 y 00, margen 5,26 %)</option>
             </select>
           </label>
           <label>
