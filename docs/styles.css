@@ -1,62 +1,97 @@
-/* ==========================================================================
-   ANTIGRAVITY RUOLETTELAB — PRO ATHLETIC DESIGN SYSTEM (NIKE-INSPIRED)
-   Velocidad, alto contraste, estética deportiva de alto rendimiento y cero adornos innecesarios.
-   ========================================================================== */
-
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+/* Dos temas: Negro (por defecto) y Petróleo. Se cambian con data-tema en <html>. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Lora:wght@600;700&family=Playfair+Display:wght@700;800&display=swap');
 
 :root {
-  /* ── Paleta Base Obsidian / Carbon ── */
-  --bg-page:             #060608;
-  --bg-surface:          #0e0e12;
-  --bg-card:             #121217;
-  --bg-card-elevated:    #181820;
-  --bg-input:            #1a1a22;
-  --bg-hover:            #22222c;
+  --bg-page: #121212;
+  --bg-surface: #1a1a1a;
+  --bg-card: #121212;
+  --bg-card-elevated: #202020;
+  --bg-input: #1f1f1f;
+  --bg-hover: #2a2a2a;
 
-  /* ── Acentos Deportivos Nike ── */
-  --accent-volt:         #ccff00;
-  --accent-volt-hover:   #d8ff26;
-  --accent-volt-subtle:  rgba(204, 255, 0, 0.12);
-  --accent-volt-border:  rgba(204, 255, 0, 0.35);
+  --accent-volt: #ece5d8;
+  --accent-volt-hover: #ffffff;
+  --accent-volt-subtle: rgba(236, 229, 216, 0.1);
+  --accent-volt-border: rgba(236, 229, 216, 0.4);
+  --realce: #ff6a4d; /* lo que hay que mirar: el número que va adelante */
 
-  /* ── Tipografía & Contraste ── */
-  --text-primary:        #ffffff;
-  --text-secondary:      #a1a1aa;
-  --text-muted:          #71717a;
-  --text-dark:           #000000;
+  --text-primary: #ece5d8;
+  --text-secondary: #b5afa4;
+  --text-muted: #958f85;
+  --text-dark: #121212;
 
-  /* ── Bordes de Precisión ── */
-  --border-subtle:       rgba(255, 255, 255, 0.08);
-  --border-medium:       rgba(255, 255, 255, 0.16);
-  --border-strong:       rgba(255, 255, 255, 0.3);
+  --border-subtle: rgba(236, 229, 216, 0.14);
+  --border-medium: rgba(236, 229, 216, 0.28);
+  --border-strong: rgba(236, 229, 216, 0.45);
 
-  /* ── Colores Oficiales Ruleta (Matte Casino) ── */
-  --roulette-red:        #dc2626;
-  --roulette-red-dark:   #991b1b;
-  --roulette-black:      #1c1c22;
-  --roulette-black-dark: #121216;
-  --roulette-green:      #10b981;
-  --roulette-green-dark: #047857;
+  --roulette-red: #b8322f;
+  --roulette-red-dark: #8f2523;
+  --roulette-black: #2c2c2c;
+  --roulette-black-dark: #1c1c1c;
+  --roulette-green: #2b7354;
+  --roulette-green-dark: #2b7354;
+  --casilla-negra: #4a4a4a;
 
-  /* ── Señales y Estados Cuantitativos ── */
-  --status-action:       #ccff00;
-  --status-warning:      #f59e0b;
-  --status-danger:       #ef4444;
-  --status-info:         #38bdf8;
+  --positivo: #7fc8a4;
+  --status-action: var(--accent-volt);
+  --status-warning: #e9b04c;
+  --status-danger: #ff7d6b;
+  --status-info: #b9c4cc;
 
-  /* ── Tipografías ── */
-  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', "SF Mono", monospace;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-sans);
+  --font-titulo: 'Playfair Display', Georgia, serif;
 
-  /* ── Transiciones y Sombras ── */
+  --radio: 0;
+  --radio-boton: 0;
+  --radio-numero: 0;
+
   --transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-smooth: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.5);
-  --shadow-volt: 0 0 25px rgba(204, 255, 0, 0.25);
+  --shadow-card: none;
+  --shadow-volt: none;
 
   color-scheme: dark;
   font-family: var(--font-sans);
+}
+
+:root[data-tema="petroleo"] {
+  --bg-page: #0f3440;
+  --bg-surface: #143e4b;
+  --bg-card: #0f3440;
+  --bg-card-elevated: #184857;
+  --bg-input: #184857;
+  --bg-hover: #1f5565;
+
+  --accent-volt: #f0a47c;
+  --accent-volt-hover: #f7bc9b;
+  --accent-volt-subtle: rgba(240, 164, 124, 0.12);
+  --accent-volt-border: rgba(240, 164, 124, 0.45);
+  --realce: #f0a47c;
+
+  --text-primary: #f3efe8;
+  --text-secondary: #bdd0d3;
+  --text-muted: #a3bbc0;
+  --text-dark: #2a1207;
+
+  --border-subtle: rgba(243, 239, 232, 0.16);
+  --border-medium: rgba(243, 239, 232, 0.3);
+  --border-strong: rgba(243, 239, 232, 0.48);
+
+  --roulette-red: #c23b36;
+  --roulette-black: #071a20;
+  --roulette-green: #1f7a58;
+  --roulette-green-dark: #1f7a58;
+  --casilla-negra: #071a20;
+
+  --positivo: #8fd9b6;
+  --status-danger: #ff9d8f;
+  --status-info: #a9d8e6;
+
+  --font-titulo: 'Lora', Georgia, serif;
+  --radio: 14px;
+  --radio-boton: 999px;
+  --radio-numero: 50%;
 }
 
 *, *::before, *::after {
@@ -126,7 +161,7 @@ body {
   line-height: 1.05;
   margin: 0 0 0.8rem;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .hero__lead {
@@ -138,7 +173,7 @@ body {
 }
 
 .hero__lead strong {
-  color: #ffffff;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
@@ -238,7 +273,7 @@ body {
 
 .btn.primary {
   background-color: var(--accent-volt);
-  color: #000000;
+  color: var(--text-dark);
 }
 
 .btn.primary:hover {
@@ -249,7 +284,7 @@ body {
 
 .btn.ghost {
   background-color: transparent;
-  color: #ffffff;
+  color: var(--text-primary);
   border: 1px solid var(--border-medium);
 }
 
@@ -266,7 +301,7 @@ body {
 }
 
 .btn.text:hover {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .btn--large {
@@ -313,7 +348,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.02em;
   margin: 0;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .panel__subtext,
@@ -374,8 +409,8 @@ body {
 }
 
 .badge-active {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.4);
+  background: color-mix(in srgb, var(--status-info) 12%, transparent);
+  border-color: color-mix(in srgb, var(--status-info) 40%, transparent);
   color: var(--status-info);
 }
 
@@ -397,13 +432,13 @@ body {
 }
 
 .badge-success {
-  background: rgba(34, 197, 94, 0.15);
-  border-color: rgba(34, 197, 94, 0.5);
-  color: #22c55e;
+  background: color-mix(in srgb, var(--positivo) 15%, transparent);
+  border-color: color-mix(in srgb, var(--positivo) 50%, transparent);
+  color: var(--positivo);
 }
 
 .badge-success .badge-dot {
-  background-color: #22c55e;
+  background-color: var(--positivo);
 }
 
 .badge-failed {
@@ -456,7 +491,7 @@ body {
   font-size: 0.82rem;
   font-weight: 800;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .step-state {
@@ -509,26 +544,26 @@ body {
 
 /* Modificadores de estado de etapa */
 .step-card.step-done {
-  border-color: rgba(34, 197, 94, 0.3);
+  border-color: color-mix(in srgb, var(--positivo) 30%, transparent);
 }
 
 .step-card.step-done .step-state {
-  color: #22c55e;
+  color: var(--positivo);
 }
 
 .step-card.step-waiting {
-  border-color: rgba(56, 189, 248, 0.5);
-  background: rgba(56, 189, 248, 0.04);
+  border-color: color-mix(in srgb, var(--status-info) 50%, transparent);
+  background: color-mix(in srgb, var(--status-info) 4%, transparent);
 }
 
 .step-card.step-waiting .step-state {
-  color: #38bdf8;
+  color: var(--status-info);
 }
 
 .step-card.step-action {
   border-color: var(--accent-volt);
   background: var(--accent-volt-subtle);
-  box-shadow: 0 0 15px rgba(204, 255, 0, 0.2);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--accent-volt) 20%, transparent);
 }
 
 .step-card.step-action .step-state {
@@ -538,12 +573,12 @@ body {
 
 .step-card.step-action .step-pill {
   background: var(--accent-volt);
-  color: #000;
+  color: var(--text-dark);
 }
 
 .step-card.step-winner {
-  border-color: #22c55e;
-  background: rgba(34, 197, 94, 0.1);
+  border-color: var(--positivo);
+  background: color-mix(in srgb, var(--positivo) 10%, transparent);
 }
 
 .step-card.step-failed {
@@ -573,7 +608,7 @@ body {
 .next-banner__color {
   font-size: 1.05rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .next-banner__color.target-rojo {
@@ -593,7 +628,7 @@ body {
    RADAR DE RIESGO & FILTRO ANTIGRAVITY
    ════════════════════════════════════════════ */
 .panel--copilot {
-  border-left: 3px solid #3b82f6;
+  border-left: 3px solid var(--status-info);
 }
 
 .copilot-signal {
@@ -638,7 +673,7 @@ body {
 .signal-accion,
 .signal-patron-e {
   background: var(--accent-volt);
-  color: #000000;
+  color: var(--text-dark);
   border-color: var(--accent-volt);
   box-shadow: var(--shadow-volt);
 }
@@ -650,7 +685,7 @@ body {
 
 .signal-confluencia {
   background: #ffffff;
-  color: #000000;
+  color: var(--text-dark);
   border-color: #ffffff;
   box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
 }
@@ -661,8 +696,8 @@ body {
 }
 
 .signal-seguimiento {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.4);
+  background: color-mix(in srgb, var(--status-info) 12%, transparent);
+  border-color: color-mix(in srgb, var(--status-info) 40%, transparent);
   color: var(--status-info);
 }
 
@@ -702,7 +737,7 @@ body {
   font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: #ffffff;
+  color: var(--text-primary);
   margin-bottom: 0.35rem;
   font-family: var(--font-mono);
 }
@@ -712,7 +747,7 @@ body {
   color: var(--text-secondary);
 }
 
-.risk-low { color: #22c55e; }
+.risk-low { color: var(--positivo); }
 .risk-med { color: #f59e0b; }
 .risk-high { color: #ef4444; }
 
@@ -813,7 +848,7 @@ body {
   font-size: 1.15rem;
   font-weight: 800;
   font-family: var(--font-mono);
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .chart-controls {
@@ -891,7 +926,7 @@ body {
 
 .log-card[data-tone="success"] {
   border-left-color: var(--accent-volt);
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .log-card[data-tone="warn"] {
@@ -1026,7 +1061,7 @@ body {
   font-size: 0.88rem;
   font-weight: 800;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .quick-array-badge {
@@ -1069,7 +1104,7 @@ body {
   padding: 0.65rem 0.85rem;
   font-family: var(--font-mono);
   font-size: 0.82rem;
-  color: #ffffff;
+  color: var(--text-primary);
   resize: vertical;
   min-height: 52px;
   outline: none;
@@ -1078,7 +1113,7 @@ body {
 
 .quick-array-textarea:focus {
   border-color: var(--accent-volt);
-  box-shadow: 0 0 10px rgba(204, 255, 0, 0.2);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-volt) 20%, transparent);
 }
 
 .quick-array-textarea::placeholder {
@@ -1126,7 +1161,7 @@ body {
   font-size: 1.15rem;
   font-weight: 800;
   font-family: var(--font-mono);
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .color-bars {
@@ -1178,7 +1213,7 @@ body {
   padding: 0.4rem 0.75rem;
   font-size: 0.8rem;
   font-family: var(--font-mono);
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 /* ── HISTORIAL LISTA ── */
@@ -1206,7 +1241,7 @@ body {
 .history-item strong {
   font-size: 0.95rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
   margin-right: 0.6rem;
 }
 
@@ -1270,7 +1305,7 @@ body {
 .file-upload__title {
   font-size: 1.05rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
   margin: 0 0 0.3rem;
 }
 
@@ -1376,7 +1411,7 @@ body {
   font-size: 1.35rem;
   font-weight: 800;
   margin: 0;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .config-form {
@@ -1402,7 +1437,7 @@ body {
   border: 1px solid var(--border-medium);
   border-radius: 8px;
   padding: 0.75rem 0.9rem;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 0.9rem;
   font-weight: 600;
@@ -1422,7 +1457,7 @@ body {
   cursor: pointer;
   text-transform: none !important;
   font-size: 0.85rem !important;
-  color: #ffffff !important;
+  color: var(--text-primary) !important;
 }
 
 .checkbox-field input[type="checkbox"] {
@@ -1476,7 +1511,7 @@ body {
 .mesa-bar select {
   min-height: 44px;
   background: var(--bg-input);
-  color: #fff;
+  color: var(--text-primary);
   border: 1px solid var(--border-medium);
   border-radius: 8px;
   padding: 0 0.9rem;
@@ -1507,7 +1542,7 @@ body {
   position: absolute;
   left: 0; right: 0;
   bottom: calc(24px + var(--meta-px, 0px));
-  border-top: 1px dashed #fff;
+  border-top: 1px dashed var(--text-primary);
   pointer-events: none;
 }
 .cil > div { height: 110px; display: flex; align-items: flex-end; background: var(--bg-surface); }
@@ -1515,7 +1550,7 @@ body {
 .cil.rojo i { background: var(--roulette-red); }
 .cil.verde i { background: var(--roulette-green); }
 .cil b { display: block; height: 24px; line-height: 24px; text-align: center; font: 600 0.75rem/24px var(--font-mono); color: var(--text-secondary); }
-.cil.en-zona b { background: var(--accent-volt); color: #000; }
+.cil.en-zona b { background: var(--accent-volt); color: var(--text-dark); }
 
 .tablas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; margin-bottom: 1.4rem; }
 .tablas table { width: 100%; border-collapse: collapse; font-size: 0.88rem; align-self: start; }
@@ -1556,7 +1591,7 @@ body {
 .panel--calor select {
   min-height: 44px;
   background: var(--bg-input);
-  color: #fff;
+  color: var(--text-primary);
   border: 1px solid var(--border-medium);
   border-radius: 8px;
   padding: 0 0.8rem;
@@ -1595,7 +1630,7 @@ body {
 .pista-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.9rem; margin-top: 1rem; }
 .pista-form label { display: grid; gap: 0.35rem; font-size: 0.85rem; color: var(--text-secondary); flex: 1 1 200px; }
 .pista-form select {
-  min-height: 44px; width: 100%; background: var(--bg-input); color: #fff;
+  min-height: 44px; width: 100%; background: var(--bg-input); color: var(--text-primary);
   border: 1px solid var(--border-medium); border-radius: 8px; padding: 0 0.8rem; font: 600 1rem var(--font-sans);
 }
 .pista-form p { flex-basis: 100%; margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
@@ -1603,4 +1638,106 @@ body {
 .calidad li { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 0.8rem; font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary); }
 .calidad .bien strong { color: var(--accent-volt); }
 .calidad .aviso strong { color: var(--status-warning); }
-.calidad .aviso span { color: #fff; }
+.calidad .aviso span { color: var(--text-primary); }
+
+/* ════════════════════════════════════════════
+   PORTADA: LA RULETA
+   ════════════════════════════════════════════ */
+h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
+
+.page { padding-top: 0; }
+.portada { padding: 1.2rem 0 1.6rem; margin-bottom: 1rem; }
+.portada__barra { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.4rem; }
+.portada__barra h1 { margin: 0 auto 0 0; font-size: 2rem; font-weight: 700; }
+.portada__barra select {
+  min-height: 44px; max-width: 46vw; background: transparent; color: var(--text-primary); border: 0;
+  border-bottom: 1px solid var(--border-medium); font: 600 1rem var(--font-sans); text-overflow: ellipsis;
+}
+.portada__barra option { background: var(--bg-input); }
+.tema {
+  width: 44px; height: 44px; flex: none; padding: 0; border: 0; background: none; cursor: pointer;
+  display: grid; place-items: center;
+}
+.tema i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--text-primary); background: linear-gradient(90deg, #121212 50%, #1f6072 50%); }
+
+.portada__cuerpo { display: grid; gap: 0.4rem; }
+.rueda { display: block; width: 100%; max-width: 460px; margin: 0 auto; }
+.rueda .casilla.rojo { fill: var(--roulette-red); }
+.rueda .casilla.negro { fill: var(--casilla-negra); }
+.rueda .casilla.verde { fill: var(--roulette-green); }
+.rueda .barra { fill: var(--text-primary); opacity: 0.34; }
+.rueda .barra.marcada { fill: var(--realce); opacity: 1; }
+.rueda .meta { fill: none; stroke: var(--text-primary); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.rueda text { text-anchor: middle; dominant-baseline: central; fill: var(--text-primary); font-family: var(--font-sans); }
+.rueda .numero { fill: #fff; font-size: 10.5px; font-weight: 700; }
+.rueda .rotulo { fill: var(--realce); font-size: 17px; font-weight: 800; }
+.rueda .total { font-size: 38px; font-weight: 700; }
+.rueda .unidad { font-size: 13px; }
+
+.portada h2 { font-size: 1.75rem; line-height: 1.15; margin: 0 0 0.5rem; text-wrap: balance; }
+.portada__texto > p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--text-secondary); max-width: 46ch; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin: 1.5rem 0 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border-medium); }
+.trio strong { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.trio span { font-size: 0.84rem; color: var(--text-secondary); }
+.portada__accion { display: block; text-align: center; text-decoration: none; }
+.ajustes { margin-top: 1rem; }
+.ajustes summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); text-decoration: underline; text-underline-offset: 4px; }
+.ajustes__fila { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0; }
+.ajustes .hero__config-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1.2rem; margin: 1rem 0; }
+.ajustes .config-pill { display: block; padding: 0; border: 0; background: none; }
+.ajustes .config-pill__label { display: block; font-size: 0.82rem; text-transform: none; letter-spacing: 0; color: var(--text-secondary); }
+.ajustes .config-pill__value { font-size: 1rem; color: var(--text-primary); }
+.hero__status { font-size: 0.85rem; font-family: var(--font-sans); }
+
+/* Secciones abiertas, separadas por una línea */
+.panel, .panel--sesgo[data-estado] {
+  border: 0; border-top: 1px solid var(--border-subtle); border-radius: 0;
+  background: none; box-shadow: none; padding: 2rem 0;
+}
+.panel:hover { border-color: var(--border-subtle); }
+.panel h2 { font-size: 1.8rem; font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1.15; }
+.eyebrow { display: none; }
+.panel--sesgo, .panel--lab, .panel--calor, .panel--apuestas, .grid.grid--two { margin-bottom: 0; }
+.grid--two { gap: 0 3rem; }
+.cockpit-dual { gap: 0 3rem; }
+.panel--lab h3 { border-top: 0; padding-top: 0; }
+
+.btn { border-radius: var(--radio-boton); text-transform: none; letter-spacing: 0; font-size: 1rem; min-height: 44px; }
+.btn.primary { box-shadow: none; }
+.btn--large { min-height: 54px; }
+.btn--action { font-size: 0.92rem; }
+.quick-array-title, .config-form label, .copilot-card__label, .step-title, .stat-card span, .chart-summary span,
+.next-banner__tag, .copilot-badge, .pattern-badge, .copilot-signal, .step-state, .step-color-label, .step-chip, .quick-array-badge, .history-color {
+  text-transform: none; letter-spacing: 0; font-size: 0.86rem;
+}
+.config-form label { font-size: 0.95rem; }
+.modal__content, .step-card, .copilot-card, .copilot-banner, .pattern-next-banner, .stat-card, .chart-summary > div,
+.quick-array-card, .selected-display, .log-card, .history-item, .lista-lab li, .martingala-details, .file-upload-area,
+.mesa-bar select, .panel--calor select, .pista-form select, .config-form select, .config-form input, .quick-array-textarea {
+  border-radius: var(--radio);
+}
+.roulette-pad { border: 0; padding: 0; background: none; border-radius: 0; gap: 4px; }
+.roulette-pad button { border: 0; border-radius: var(--radio-numero); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.roulette-pad button.num-black { border: 0; }
+.roulette-pad button.num-green { border-radius: var(--radio-boton); }
+.roulette-pad button.selected { outline: 3px solid var(--realce); box-shadow: none; }
+.calor b { border: 0; border-radius: var(--radio-numero); color: #fff; font-size: 1.4rem; }
+[data-tema="petroleo"] .calor b { aspect-ratio: 1; max-width: 72px; margin: 0 auto; display: grid; place-items: center; padding: 0; }
+.cil.en-zona b { background: var(--realce); color: #121212; }
+.sesgo-progreso div { background: var(--realce); }
+.cil.negro i { background: #7a7a7a; }
+[data-tema="petroleo"] .cil.negro i { background: #7d98a0; }
+.neg { color: var(--status-danger); }
+.pos { color: var(--positivo); }
+.quick-array-textarea::placeholder { color: var(--text-muted); }
+
+@media (min-width: 961px) {
+  .portada { padding-top: 2rem; }
+  .portada__cuerpo { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 3rem; }
+  .rueda { max-width: 560px; }
+  .portada h2 { font-size: 2.6rem; }
+  .roulette-pad button { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

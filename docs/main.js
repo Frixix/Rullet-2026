@@ -1,8 +1,9 @@
-import { CILINDRO_EUROPEO, CILINDRO_AMERICANO, DOBLE_CERO, MIN_TIRADAS, contarNumeros, analizarSesgo } from './sesgo.js';
+import { CILINDRO_EUROPEO, CILINDRO_AMERICANO, DOBLE_CERO, MIN_TIRADAS, contarNumeros, analizarSesgo, confianzaEthier } from './sesgo.js';
 import { ranking, probarSeguimiento } from './calor.js';
 import { esDeCilindro } from './buscador.js';
 import { tiradasRepetidas } from './calidad.js';
 import { iniciarLaboratorio } from './laboratorio.js';
+import { dibujarRueda } from './rueda.js';
 import { COL, NOMBRE_SENAL, estadisticaApuestas, crearCSV, leerCSV, etiqueta } from './registro.js';
 
 const STORAGE_KEY = 'ruletaPredictorState';
@@ -1498,11 +1499,14 @@ const updateBalanceSummary = () => {
   if (elements.balanceCurrent) {
     const current = predictor.saldoMartingala;
     elements.balanceCurrent.textContent = formatCurrency(current);
-    elements.balanceCurrent.style.color = current >= 0 ? '#ccff00' : '#ef4444';
+    elements.balanceCurrent.style.color = current >= 0 ? '' : 'var(--status-danger)';
   }
 };
 
+const colorTema = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+
 const renderBalanceChart = () => {
+  const [fondo, tenue, sube, baja] = ['--bg-surface', '--text-muted', '--positivo', '--status-danger'].map(colorTema);
   const canvas = elements.balanceCanvas;
   if (!canvas) return;
   const ctx    = canvas.getContext('2d');
@@ -1543,12 +1547,12 @@ const renderBalanceChart = () => {
   };
 
   // Fondo estilizado Nike Dark Obsidian
-  ctx.fillStyle = '#08080c';
+  ctx.fillStyle = fondo;
   ctx.fillRect(0, 0, width, height);
 
   if (!visibleLength) {
-    ctx.fillStyle = '#71717a';
-    ctx.font = '13px "Outfit", sans-serif';
+    ctx.fillStyle = tenue;
+    ctx.font = '13px "DM Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Registra tiradas para ver la curva de capital', width / 2, height / 2);
@@ -1589,8 +1593,8 @@ const renderBalanceChart = () => {
     ctx.lineTo(width - PAD_RIGHT, y);
     ctx.stroke();
 
-    ctx.fillStyle = '#71717a';
-    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.fillStyle = tenue;
+    ctx.font = '10px "DM Sans", sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText(formatCurrency(val), PAD_LEFT - 8, y);
@@ -1619,7 +1623,7 @@ const renderBalanceChart = () => {
     const yLow = getY(t.low);
 
     const isUp = t.close >= t.open;
-    const color = isUp ? '#ccff00' : '#ef4444';
+    const color = isUp ? sube : baja;
 
     // Mecha
     ctx.strokeStyle = color;
@@ -1632,7 +1636,7 @@ const renderBalanceChart = () => {
     // Cuerpo
     const bodyTop = Math.min(yOpen, yClose);
     const bodyHeight = Math.max(3, Math.abs(yClose - yOpen));
-    ctx.fillStyle = isUp ? '#ccff00' : '#ef4444';
+    ctx.fillStyle = isUp ? sube : baja;
     ctx.fillRect(x - candleW / 2, bodyTop, candleW, bodyHeight);
   });
 
@@ -1643,7 +1647,7 @@ const renderBalanceChart = () => {
     const hX = getX(hIdx);
     const hY = getY(hEntry.close);
 
-    ctx.strokeStyle = 'rgba(204, 255, 0, 0.4)';
+    ctx.strokeStyle = tenue;
     ctx.lineWidth = 1;
     ctx.setLineDash([2, 2]);
     ctx.beginPath();
@@ -1652,7 +1656,7 @@ const renderBalanceChart = () => {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#ccff00';
+    ctx.fillStyle = sube;
     ctx.beginPath();
     ctx.arc(hX, hY, 4, 0, Math.PI * 2);
     ctx.fill();
@@ -1736,6 +1740,49 @@ const renderSesgo = () => {
   }));
   $('cilindro').style.setProperty('--casillas', cilindro.length);
   $('cilindro').style.setProperty('--meta-px', `${(s.total / 36 / maximo) * 110}px`);
+};
+
+// ── PORTADA ──
+const renderPortada = () => {
+  const conteos = contarNumeros(predictor.registro.map((f) => f[COL.numero]), predictor.casillas);
+  const cilindro = predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO;
+  const s = analizarSesgo(conteos, cilindro);
+  const e = confianzaEthier(conteos);
+  const zona = s.estado === 'confirmado' ? s.mejor.numeros : null;
+  // Con muy pocas tiradas no hay un número que valga la pena señalar
+  const lider = e && s.total >= 37 ? e.numero : null;
+  dibujarRueda($('rueda'), {
+    conteos, cilindro, colorDe: (n) => predictor.getColor(n),
+    destacados: new Set(zona ?? (lider === null ? [] : [lider]))
+  });
+
+  const normal = s.total / predictor.casillas;
+  $('portadaTitulo').textContent = zona ? 'Ruleta desviada'
+    : lider === null ? 'Anota las primeras tiradas' : `El ${etiqueta(lider)} va adelante`;
+  $('portadaTexto').textContent = zona
+    ? `La zona ${zona.map(etiqueta).join(' · ')} supera lo que paga el casino. Confírmala con tiradas nuevas.`
+    : lider === null ? 'La ruleta se va dibujando con cada número que anotes.'
+      : `Salió ${miles(e.veces)} veces; lo normal son ${miles(normal)}. ${s.estado === 'faltan-datos'
+        ? `Faltan ${miles(MIN_TIRADAS - s.total)} tiradas para empezar a sacar conclusiones.`
+        : s.estado === 'sospecha' ? 'La mesa es sospechosa: sigue anotando.' : 'Todavía no prueba que la ruleta esté desviada.'}`;
+  const [ok, intentos] = estadisticaApuestas(predictor.registro).etapas.E;
+  $('portadaConfianza').textContent = lider === null ? '—' : e.confianza < 0.01 ? '< 1 %' : e.confianza > 0.999 ? '> 99,9 %' : pct(e.confianza);
+  $('portadaFrecuencia').textContent = lider === null ? '—' : `1 de ${e.cadaCuantas.toLocaleString('es-CO', { maximumFractionDigits: 1 })}`;
+  $('portadaEtapaE').textContent = intentos ? pct(ok / intentos) : '—';
+};
+
+const nombrarTema = () => {
+  const petroleo = document.documentElement.dataset.tema === 'petroleo';
+  $('temaBtn').setAttribute('aria-label', `Cambiar al tema ${petroleo ? 'Negro' : 'Petróleo'}`);
+};
+
+const cambiarTema = () => {
+  const raiz = document.documentElement;
+  if (raiz.dataset.tema === 'petroleo') delete raiz.dataset.tema;
+  else raiz.dataset.tema = 'petroleo';
+  try { localStorage.setItem('ruletaTema', raiz.dataset.tema ?? 'negro'); } catch { /* sin almacenamiento */ }
+  nombrarTema();
+  renderBalanceChart();
 };
 
 const renderApuestas = () => {
@@ -1909,6 +1956,8 @@ const deshacerTirada = () => {
 };
 
 const initFusion = () => {
+  nombrarTema();
+  $('temaBtn').addEventListener('click', cambiarTema);
   $('mesaSelect').addEventListener('change', (e) => cambiarMesa(e.target.value));
   $('mesaNueva').addEventListener('click', () => {
     const nombre = prompt('Nombre de la mesa (casino, sala y número):')?.trim();
@@ -1953,6 +2002,7 @@ const refreshUI = () => {
   renderBalanceChart();
   updateBalanceSummary();
   renderMesas();
+  renderPortada();
   renderSesgo();
   renderApuestas();
   renderCalor();

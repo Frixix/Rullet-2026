@@ -20,13 +20,14 @@ App web para registrar tiradas de ruleta, medir la estrategia C-D-E con martinga
 - `docs/index.html`: la página.
 - `docs/main.js`: motor de patrones, apuestas e interfaz.
 - `docs/sesgo.js`: detector de ruleta desviada.
+- `docs/rueda.js`: la ruleta de la portada.
 - `docs/buscador.js`: reglas, búsqueda con examen y veredicto de las pistas.
 - `docs/calidad.js`: revisión de datos y de cambio de cilindro.
 - `docs/laboratorio.js`: pantalla del laboratorio.
 - `docs/calor.js`: números calientes y fríos.
 - `docs/datos/tiradas_2021.csv`: 1.749 tiradas de ruleta americana anotadas a mano en noviembre de 2021.
 - `docs/registro.js`: estadística de apuestas y CSV.
-- `docs/styles.css`: estilos.
+- `docs/styles.css`: estilos y los dos temas, Negro y Petróleo.
 
 ## Cómo ejecutar
 

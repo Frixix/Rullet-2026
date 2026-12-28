@@ -3,37 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Antigravity 2026 • Co-Piloto Probabilístico & Secuencia C-D-E</title>
+    <title>Ruleta · Antigravity 2026</title>
     <meta
       name="description"
-      content="Plataforma deportiva cuantitativa de análisis secuencial C-D-E, filtro de freno estadístico y control de varianza para ruleta europea."
+      content="Registra las tiradas de una ruleta, mide tu estrategia y busca si el cilindro está desviado."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
+    <script>
+      // Antes de pintar, para que no parpadee el otro tema
+      try { if (localStorage.getItem('ruletaTema') === 'petroleo') document.documentElement.dataset.tema = 'petroleo'; } catch {}
+    </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="page">
-      <!-- ═══════════════════════════════════════
-           CABECERA ATHLETIC / HERO
-           ═══════════════════════════════════════ -->
-      <header class="hero">
-        <div class="hero__badge">
-          <span class="hero__dot"></span>
-          ANTIGRAVITY ROULETTELAB • PRO EDITION 2026
+      <header class="portada">
+        <div class="portada__barra">
+          <h1>Ruleta</h1>
+          <select id="mesaSelect" aria-label="Mesa que estás registrando"></select>
+          <button type="button" class="tema" id="temaBtn"><i></i></button>
         </div>
-        <h1>ANTIGRAVITY RULETA</h1>
-        <p class="hero__lead">
-          Registra las tiradas de una mesa, mide tu estrategia <strong>C — D — E</strong> con martingala y busca si la ruleta física está desviada.
-        </p>
-
-        <!-- CONFIG SUMMARY PILLS -->
-        <div class="hero__config" id="heroConfig">
-          <div class="hero__config-pills">
+        <div class="portada__cuerpo">
+          <svg class="rueda" id="rueda" viewBox="0 0 400 400" role="img" aria-label="Veces que salió cada número, en el orden del cilindro"></svg>
+          <div class="portada__texto">
+            <h2 id="portadaTitulo" aria-live="polite"></h2>
+            <p id="portadaTexto"></p>
+            <div class="trio">
+              <div><strong id="portadaConfianza">—</strong><span>Confianza</span></div>
+              <div><strong id="portadaFrecuencia">—</strong><span>Frecuencia</span></div>
+              <div><strong id="portadaEtapaE">—</strong><span>Etapa E</span></div>
+            </div>
+            <a class="btn primary btn--large portada__accion" href="#sequenceInput">Anotar tirada</a>
+            <details class="ajustes">
+              <summary>Mesa y configuración</summary>
+              <div class="ajustes__fila">
+                <button type="button" class="btn ghost btn--action" id="mesaNueva">Nueva mesa</button>
+                <button type="button" class="btn ghost btn--action" id="mesaRenombrar">Renombrar</button>
+                <button type="button" class="btn ghost btn--action" id="mesaEliminar">Eliminar</button>
+              </div>
+              <div class="hero__config-pills">
             <span class="config-pill">
               <span class="config-pill__label">Ruleta</span>
               <strong class="config-pill__value" id="heroConfigTipoRuleta">Europea (0-36)</strong>
@@ -54,48 +63,35 @@
               <span class="config-pill__label">Modo Apuesta</span>
               <strong class="config-pill__value" id="heroConfigModo">Plana Condicional</strong>
             </span>
-            <span class="config-pill config-pill--accent">
+            <span class="config-pill ">
               <span class="config-pill__label">Unidad Base</span>
               <strong class="config-pill__value" id="heroConfigApuesta">$1.000</strong>
             </span>
           </div>
-        </div>
-
-        <div class="hero__actions">
-          <button id="openConfigBtn" type="button" class="btn primary">
-            ⚙ Configurar Parámetros
-          </button>
-          <button id="resetBtn" type="button" class="btn ghost">
-            ↺ Reiniciar Sesión
-          </button>
-        </div>
-        <div class="hero__status">
-          <span id="lastSync">Esperando sincronización...</span>
-          <span id="heroLevel" class="hero__status-badge">Sistema Cuantitativo Listo</span>
+              <div class="ajustes__fila">
+                <button id="openConfigBtn" type="button" class="btn ghost btn--action">Configurar</button>
+                <button id="resetBtn" type="button" class="btn ghost btn--action">Reiniciar mesa</button>
+              </div>
+              <div class="hero__status">
+                <span id="lastSync"></span>
+                <span id="heroLevel" class="hero__status-badge"></span>
+              </div>
+            </details>
+          </div>
         </div>
       </header>
 
       <main>
-        <section class="mesa-bar" aria-label="Mesa">
-          <label for="mesaSelect">Ruleta que estás registrando</label>
-          <select id="mesaSelect"></select>
-          <div class="mesa-bar__acciones">
-            <button type="button" class="btn ghost btn--action" id="mesaNueva">Nueva mesa</button>
-            <button type="button" class="btn ghost btn--action" id="mesaRenombrar">Renombrar</button>
-            <button type="button" class="btn ghost btn--action" id="mesaEliminar">Eliminar</button>
-          </div>
-        </section>
-
         <!-- ═══════════════════════════════════════
              GRID 1: BITÁCORA + PAÑO DE RULETA
              ═══════════════════════════════════════ -->
         <section class="grid grid--two">
           <!-- INGRESO DE RESULTADO (PAÑO) -->
-          <article class="panel panel--input">
+          <article class="panel panel--input" id="sequenceInput">
             <div class="panel__header">
               <div>
                 <p class="eyebrow">Entrada Rápida</p>
-                <h2>Paño de Ruleta</h2>
+                <h2>Anotar tirada</h2>
               </div>
             </div>
             <div id="numberForm" class="number-form">
@@ -104,7 +100,7 @@
                 Ningún número seleccionado
               </div>
               <button type="button" class="btn primary btn--large" id="submitNumBtn">
-                Confirmar Tirada [Enter]
+                Confirmar tirada
               </button>
               <button type="button" class="btn ghost" id="deshacerBtn" disabled>Borrar la última tirada</button>
 
@@ -112,10 +108,8 @@
               <div class="quick-array-card" id="quickArrayCard">
                 <div class="quick-array-card__header">
                   <div class="quick-array-title-wrap">
-                    <span class="quick-array-icon">⚡</span>
-                    <strong class="quick-array-title">Carga Rápida de Array Copiado</strong>
+                    <strong class="quick-array-title">Pegar varios números</strong>
                   </div>
-                  <span class="quick-array-badge">Entrada Sagaz</span>
                 </div>
                 <p class="quick-array-desc">
                   Pega directamente tu secuencia (ej. <code>[0, 36, 4, 6, 32, ...]</code>) para procesarla de inmediato sin crear archivos .txt.
@@ -130,13 +124,13 @@
                 </div>
                 <div class="quick-array-actions">
                   <button type="button" class="btn primary" id="quickArraySubmitBtn">
-                    ⚡ Procesar Array
+                    Cargar números
                   </button>
                   <button type="button" class="btn ghost btn--action" id="quickArrayPasteBtn" title="Pegar desde el portapapeles">
-                    📋 Pegar
+                    Pegar
                   </button>
                   <button type="button" class="btn ghost btn--action" id="quickArrayClearBtn" title="Limpiar caja">
-                    ✕ Limpiar
+                    Limpiar
                   </button>
                 </div>
               </div>
@@ -558,10 +552,10 @@
 
             <div class="simulation-form__actions">
               <button type="submit" class="btn primary">
-                ▶ Iniciar Simulación
+                Cargar archivo
               </button>
               <button type="button" id="downloadTemplateBtn" class="btn ghost">
-                ↓ Descargar Plantilla .txt
+                Descargar plantilla
               </button>
             </div>
           </form>
