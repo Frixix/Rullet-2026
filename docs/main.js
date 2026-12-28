@@ -4,6 +4,7 @@ import { esDeCilindro, evaluarPista, describir } from './buscador.js';
 import { tiradasRepetidas, revisarCambio } from './calidad.js';
 import { decidir } from './decision.js';
 import { iniciarLaboratorio } from './laboratorio.js';
+import { iniciarRadar, iniciarSueno } from './pantalla-radar.js';
 import { dibujarRueda } from './rueda.js';
 import { COL, NOMBRE_SENAL, estadisticaApuestas, crearCSV, leerCSV, etiqueta } from './registro.js';
 
@@ -2384,6 +2385,8 @@ const init = () => {
     avisar: logMessage,
     alCambiarPistas: renderPortada
   });
+  iniciarRadar({ avisar: logMessage });
+  iniciarSueno();
 
   const statusMessage = predictor.historialNumeros.length
     ? 'Sesión restaurada desde almacenamiento local'

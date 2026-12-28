@@ -60,3 +60,15 @@ Compara cada zona con la frecuencia que hace falta para ganar (el pleno paga 35 
 - Las rachas y el patrón C-D-E no cambian la probabilidad de la siguiente tirada.
 - Se guardan hasta 20.000 tiradas por mesa en el navegador. Exporta el CSV como respaldo.
 - Los umbrales del detector se calibraron con ruleta europea. En la americana son más estrictos.
+
+## Radar de ruletas en vivo
+
+- `docs/radar.js` lee los conteos de 30 días de las ruletas en vivo que publica [LiveCasinoData.com](https://livecasinodata.com/research-api) (CC BY 4.0) y las ordena de más rara a más normal.
+- `docs/datos/radar.json` guarda una lectura del 28 de diciembre de 2026 (UTC), por si la fuente no responde.
+- Con 16 ruletas sanas simuladas, alguna queda "En la mira" en 9 de cada 100 revisiones; ninguna salió "Desviada" en 3.000. Una inclinación del 6 % se detecta el 99 % de las veces con 50.000 tiradas.
+- "Vigilar 30 días" fija la zona y la examina una sola vez con tiradas nuevas. Una zona inventada por la suerte pasa cerca de 2 o 3 de cada 100 veces.
+- La fuente no entrega las tiradas una por una, así que no sirve para probar secuencias como C-D-E.
+
+## Modo sueño
+
+`docs/sueno.js` calcula el resultado típico y la probabilidad de terminar perdiendo para cada acierto a color. Es una simulación, no una predicción.

@@ -36,6 +36,7 @@
               <div><strong id="portadaEtapaE">—</strong><span>Etapa E</span></div>
             </div>
             <a class="btn primary btn--large portada__accion" href="#sequenceInput">Anotar tirada</a>
+            <a class="btn ghost portada__accion portada__radar" href="#radar">Radar de ruletas en vivo</a>
             <details class="ajustes">
               <summary>Mesa y configuración</summary>
               <div class="ajustes__fila">
@@ -303,6 +304,52 @@
         </section>
 
         <!-- LABORATORIO -->
+        <!-- RADAR DE RULETAS EN VIVO -->
+        <section class="panel panel--lab panel--radar" id="radar">
+          <header class="panel__header">
+            <h2>Radar de ruletas en vivo</h2>
+            <button type="button" class="btn primary" id="radarBtn">Actualizar en vivo</button>
+          </header>
+          <p class="radar__titulo" id="radarTitulo" aria-live="polite"></p>
+          <p class="panel__description" id="radarTexto"></p>
+          <p class="panel__description" id="radarAviso" aria-live="polite"></p>
+          <ol class="lista-lab" id="radarLista"></ol>
+          <details class="ajustes" id="radarRestoBloque" hidden>
+            <summary id="radarRestoTitulo"></summary>
+            <ol class="lista-lab" id="radarResto"></ol>
+          </details>
+          <div id="vigiladasBloque" hidden>
+            <h3>En vigilancia</h3>
+            <ul class="lista-lab" id="vigiladas"></ul>
+          </div>
+          <p class="panel__description">Si el casino cambió la rueda en esos 30 días, los datos mezclan varias. Fuente: <a href="https://livecasinodata.com/research-api" target="_blank" rel="noopener">LiveCasinoData.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+        </section>
+
+        <!-- MODO SUEÑO -->
+        <section class="panel panel--lab panel--sueno" id="sueno">
+          <header class="panel__header"><h2>Modo sueño</h2></header>
+          <p class="panel__description">¿Qué pasaría si una rueda te diera ventaja? Es una simulación a color, no una predicción.</p>
+          <div class="sueno">
+            <div class="sueno__controles">
+              <label>Acierto <output id="suenoAciertoValor" for="suenoAcierto"></output>
+                <input type="range" id="suenoAcierto" min="47" max="60" step="1" value="53" /></label>
+              <label>Parte de la plata en cada apuesta <output id="suenoParteValor" for="suenoParte"></output>
+                <input type="range" id="suenoParte" min="1" max="15" step="1" value="3" /></label>
+              <label>Plata para empezar
+                <input type="number" id="suenoPlata" min="0" step="10000" value="200000" inputmode="numeric" /></label>
+            </div>
+            <div>
+              <svg class="sueno__grafica" id="suenoGrafica" viewBox="0 0 356 238" role="img" aria-label="Plata típica durante 1.000 apuestas, con la rueda soñada y con una europea normal"></svg>
+              <div class="trio">
+                <div><strong id="suenoFin" class="sueno__fin"></strong><span>Rueda soñada</span></div>
+                <div><strong id="suenoCasa"></strong><span>Europea normal</span></div>
+                <div><strong id="suenoPerder"></strong><span>Terminan perdiendo</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="panel__description" id="suenoTexto" aria-live="polite"></p>
+        </section>
+
         <section class="panel panel--lab">
           <header class="panel__header">
             <div>

@@ -1749,3 +1749,30 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
 .decision[data-tono="ventaja"] { background: var(--realce); }
 .decision[data-tono="ventaja"] strong, .decision[data-tono="ventaja"] span { color: #160a05; }
 .decision[data-tono="prueba"] strong { color: var(--realce); }
+
+/* ── RADAR Y MODO SUEÑO ── */
+.portada__radar { margin-top: 0.7rem; }
+.radar__titulo { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 700; }
+.panel--radar a:not(.btn) { color: var(--text-primary); }
+.lista-lab li.mira, .lista-lab li.desviada { border-color: var(--realce); }
+.mira .pista__cabeza strong, .desviada .pista__cabeza strong { color: var(--realce); }
+.normal .pista__cabeza strong { color: var(--text-secondary); }
+#radarAviso:empty { display: none; }
+.sueno { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.6rem 3rem; align-items: center; margin-top: 1.2rem; }
+.sueno__controles { display: grid; gap: 1.2rem; }
+.sueno label { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; align-items: baseline; color: var(--text-secondary); }
+.sueno output { font-size: 1.3rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.sueno input { grid-column: 1 / -1; width: 100%; min-height: 44px; }
+.sueno input[type="range"] { accent-color: var(--realce); }
+.sueno input[type="number"] {
+  background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-medium);
+  border-radius: var(--radio); padding: 0 0.8rem; font: 600 1rem var(--font-sans);
+}
+.sueno__grafica { display: block; width: 100%; }
+.sueno__grafica polyline { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sueno__grafica .sueno { stroke: var(--realce); }
+.sueno__grafica .casa { stroke: var(--text-secondary); }
+.sueno__grafica .inicio { stroke: var(--border-medium); stroke-dasharray: 3 4; }
+.sueno__grafica text { fill: var(--text-secondary); font: 13px var(--font-sans); }
+.sueno__fin { color: var(--realce); }
+.sueno .trio strong { font-size: 1.15rem; }
