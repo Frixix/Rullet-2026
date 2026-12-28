@@ -88,7 +88,7 @@ export const leerRuleta = (juego) => {
 
 export const traerGuardadas = async () => {
   const d = await pedir('datos/radar.json');
-  return { fecha: Date.parse(d.fecha), ruletas: d.ruletas, enVivo: false };
+  return { fecha: Date.parse(d.fecha), ruletas: d.ruletas };
 };
 
 export const traerEnVivo = async () => {
@@ -107,5 +107,5 @@ export const traerEnVivo = async () => {
     }
   }));
   if (!ruletas.length) throw new Error('sin ruletas');
-  return { fecha: Date.now(), ruletas, enVivo: true, faltaron: slugs.length - ruletas.length };
+  return { fecha: Date.now(), ruletas, faltaron: slugs.length - ruletas.length };
 };

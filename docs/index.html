@@ -322,6 +322,14 @@
             <h3>En vigilancia</h3>
             <ul class="lista-lab" id="vigiladas"></ul>
           </div>
+          <h3>Datos guardados</h3>
+          <p class="panel__description" id="radarGuardado"></p>
+          <div class="ajustes__fila">
+            <button type="button" class="btn ghost" id="radarCopia">Descargar copia</button>
+            <button type="button" class="btn ghost" id="radarCargarBtn">Cargar copia</button>
+            <input type="file" id="radarCargar" accept=".json,application/json" hidden />
+          </div>
+          <p class="panel__description">Si borras los datos del navegador, se pierden. Descarga una copia cada tanto.</p>
           <p class="panel__description">Si el casino cambió la rueda en esos 30 días, los datos mezclan varias. Fuente: <a href="https://livecasinodata.com/research-api" target="_blank" rel="noopener">LiveCasinoData.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
         </section>
 

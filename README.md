@@ -68,6 +68,7 @@ Compara cada zona con la frecuencia que hace falta para ganar (el pleno paga 35 
 - Con 16 ruletas sanas simuladas, alguna queda "En la mira" en 9 de cada 100 revisiones; ninguna salió "Desviada" en 3.000. Una inclinación del 6 % se detecta el 99 % de las veces con 50.000 tiradas.
 - "Vigilar 30 días" fija la zona y la examina una sola vez con tiradas nuevas. Una zona inventada por la suerte pasa cerca de 2 o 3 de cada 100 veces.
 - La fuente no entrega las tiradas una por una, así que no sirve para probar secuencias como C-D-E.
+- `docs/almacen-radar.js` guarda una lectura por día en `localStorage` (hasta 400 días) y descarga o une copias en JSON. Es el único archivo que toca el guardado del radar, para cambiarlo luego por una base de datos.
 
 ## Modo sueño
 

@@ -2,6 +2,7 @@
 // PANTALLA DEL RADAR Y DEL MODO SUEÑO
 // ─────────────────────────────────────────────
 import { revisarRadar, crearVigilancia, diasQueFaltan, examinar, traerGuardadas, traerEnVivo, pagoDe } from './radar.js';
+import { leerRadar, guardarRadar, agregarLectura, textoDeCopia, unirCopia } from './almacen-radar.js';
 import { EUROPEA, tipico, probPerder, mejorParte } from './sueno.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,20 +19,21 @@ const crear = (tag, texto, clase) => {
   return e;
 };
 
-const CLAVE = 'ruletaRadar';
-const leer = () => {
-  try {
-    const d = JSON.parse(localStorage.getItem(CLAVE));
-    return { lectura: d?.lectura ?? null, vigiladas: Array.isArray(d?.vigiladas) ? d.vigiladas : [] };
-  } catch { return { lectura: null, vigiladas: [] }; }
-};
-
 const ESTADOS = { desviada: 'Desviada', mira: 'En la mira', normal: 'Normal' };
 const probTexto = (p) => (p < 0.001 ? 'menos de 1 de cada 1.000' : p < 0.1 ? `${num(p * 100, 1)} de cada 100` : `${num(p * 100)} de cada 100`);
 
 export const iniciarRadar = ({ avisar }) => {
-  const datos = leer();
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };
+  const datos = leerRadar();
+  let incluida = null; // lectura que trae la app, mientras no haya una propia más nueva
+  const actual = () => {
+    const mia = datos.lecturas.at(-1);
+    return incluida && (!mia || mia.fecha < incluida.fecha) ? incluida : mia;
+  };
+  const guardar = () => {
+    const ok = guardarRadar(datos);
+    if (!ok) $('radarAviso').textContent = 'Este navegador no dejó guardar los datos. Descarga una copia para no perderlos.';
+    return ok;
+  };
 
   const tarjeta = (r) => {
     const li = crear('li', undefined, r.estado);
@@ -92,8 +94,14 @@ export const iniciarRadar = ({ avisar }) => {
 
   const dibujar = () => {
     dibujarVigiladas();
-    if (!datos.lectura) return;
-    const { ruletas, fecha } = datos.lectura;
+    const n = datos.lecturas.length;
+    $('radarGuardado').textContent = n
+      ? `${n === 1 ? '1 lectura guardada' : `${num(n)} lecturas guardadas`} en este navegador, desde el ${dia(datos.lecturas[0].fecha)}. Se guarda una por día.`
+      : 'Aún no hay lecturas tuyas. La primera se guarda al tocar "Actualizar en vivo".';
+    $('radarCopia').disabled = !n && !datos.vigiladas.length;
+    const lectura = actual();
+    if (!lectura) return;
+    const { ruletas, fecha } = lectura;
     const lista = revisarRadar(ruletas);
     const total = lista.reduce((s, r) => s + r.total, 0);
     const desviadas = lista.filter((r) => r.estado === 'desviada').length;
@@ -110,16 +118,16 @@ export const iniciarRadar = ({ avisar }) => {
     $('radarRestoTitulo').textContent = `Ver las otras ${lista.length - 3}`;
   };
 
+  // Guarda la lectura del día y examina las vigiladas que ya cumplieron 30 días
   const usar = (lectura) => {
-    datos.lectura = lectura;
-    if (lectura.enVivo) {
-      datos.vigiladas = datos.vigiladas.map((v) => {
-        const r = lectura.ruletas.find((x) => x.slug === v.slug);
-        return r ? examinar(v, r.conteos, lectura.fecha) : v;
-      });
-      guardar();
-    }
+    agregarLectura(datos, lectura);
+    datos.vigiladas = datos.vigiladas.map((v) => {
+      const r = lectura.ruletas.find((x) => x.slug === v.slug);
+      return r ? examinar(v, r.conteos, lectura.fecha) : v;
+    });
+    const ok = guardar();
     dibujar();
+    return ok;
   };
 
   $('radarBtn').addEventListener('click', async () => {
@@ -128,8 +136,7 @@ export const iniciarRadar = ({ avisar }) => {
     b.textContent = 'Leyendo…';
     try {
       const lectura = await traerEnVivo();
-      usar(lectura);
-      $('radarAviso').textContent = lectura.faltaron ? `${lectura.faltaron === 1 ? '1 ruleta no respondió' : `${lectura.faltaron} ruletas no respondieron`}. Las demás están al día.` : 'Radar actualizado.';
+      if (usar(lectura)) $('radarAviso').textContent = lectura.faltaron ? `${lectura.faltaron === 1 ? '1 ruleta no respondió' : `${lectura.faltaron} ruletas no respondieron`}. Las demás están al día.` : 'Radar actualizado y guardado.';
     } catch {
       $('radarAviso').textContent = 'No se pudo leer la fuente ahora. Se muestran los últimos datos guardados; prueba más tarde.';
     } finally {
@@ -138,10 +145,32 @@ export const iniciarRadar = ({ avisar }) => {
     }
   });
 
+  $('radarCopia').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([textoDeCopia(datos)], { type: 'application/json' }));
+    const a = crear('a');
+    a.href = url;
+    a.download = `radar-ruletas-${new Date().toLocaleDateString('sv-SE')}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $('radarCargarBtn').addEventListener('click', () => $('radarCargar').click());
+  $('radarCargar').addEventListener('change', async (ev) => {
+    const archivo = ev.target.files[0];
+    ev.target.value = '';
+    if (!archivo) return;
+    try {
+      const nuevas = unirCopia(datos, await archivo.text());
+      if (guardar()) $('radarAviso').textContent = `Copia cargada: ${nuevas === 1 ? '1 lectura nueva' : `${num(nuevas)} lecturas nuevas`}.`;
+      dibujar();
+    } catch {
+      $('radarAviso').textContent = 'Ese archivo no es una copia del radar. No se cambió nada.';
+    }
+  });
+
   dibujar();
   traerGuardadas()
-    .then((g) => { if (!datos.lectura || datos.lectura.fecha < g.fecha) usar(g); })
-    .catch(() => { if (!datos.lectura) $('radarTitulo').textContent = 'Toca "Actualizar en vivo" para empezar'; });
+    .then((g) => { incluida = g; dibujar(); })
+    .catch(() => { if (!actual()) $('radarTitulo').textContent = 'Toca "Actualizar en vivo" para empezar'; });
 };
 
 // ── MODO SUEÑO ──
