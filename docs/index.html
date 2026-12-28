@@ -97,14 +97,19 @@
               </div>
             </div>
             <div id="numberForm" class="number-form">
-              <div class="roulette-pad" id="roulettePad"></div>
-              <div id="selectedDisplay" class="selected-display">
-                Ningún número seleccionado
+              <div class="selector">
+                <span class="ficha vacia" id="selectorFicha" aria-hidden="true"></span>
+                <div class="selector__texto" aria-live="polite">
+                  <strong id="selectorTitulo"></strong>
+                  <span id="selectorTexto"></span>
+                </div>
+                <button type="button" class="btn primary" id="submitNumBtn" hidden>Anotar</button>
+                <button type="button" class="btn ghost" id="deshacerBtn" disabled><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5L4.5 9l4 4M4.5 9h9a5.5 5.5 0 0 1 0 11H9" /></svg>Deshacer</button>
               </div>
-              <button type="button" class="btn primary btn--large" id="submitNumBtn">
-                Confirmar tirada
-              </button>
-              <button type="button" class="btn ghost" id="deshacerBtn" disabled>Borrar la última tirada</button>
+              <div class="roulette-pad" id="roulettePad" role="group" aria-label="Número que salió"></div>
+              <ol class="ultimas" id="selectorUltimas" aria-label="Últimas tiradas, de la más nueva a la más vieja"></ol>
+              <label class="confirmar"><input type="checkbox" id="confirmarToque" /> Pedir confirmación antes de anotar</label>
+              <p class="selector__teclado">Con teclado: escribe el número y pulsa Enter. Ctrl + Z deshace.</p>
 
               <!-- ── APARTADO DE PEGAR ARREGLO RÁPIDO (ENTRADA SAGAZ) ── -->
               <div class="quick-array-card" id="quickArrayCard">
@@ -601,7 +606,7 @@
                 accept=".txt"
                 class="file-upload__input"
               />
-              <div class="file-upload__icon">📂</div>
+              <svg class="icono file-upload__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h6l2 2.5h9V19h-17z" /></svg>
               <p class="file-upload__title">Arrastra tu archivo .txt aquí</p>
               <p class="file-upload__hint">o haz clic para explorar tu equipo</p>
               <span class="file-upload__name" id="fileUploadName">Ningún archivo seleccionado</span>
@@ -641,7 +646,7 @@
             <h3>Configuración del Motor Antigravity</h3>
           </div>
           <button id="closeConfigModal" type="button" class="btn text">
-            ✕ Cerrar
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>Cerrar
           </button>
         </header>
         <form id="configForm" class="config-form">

@@ -4,11 +4,14 @@ import { esDeCilindro, evaluarPista, describir } from './buscador.js';
 import { tiradasRepetidas, revisarCambio } from './calidad.js';
 import { decidir } from './decision.js';
 import { iniciarLaboratorio } from './laboratorio.js';
+import { conIcono } from './iconos.js';
+import { iniciarSelector } from './selector.js';
 import { iniciarRadar, iniciarSueno } from './pantalla-radar.js';
 import { dibujarRueda } from './rueda.js';
 import { COL, NOMBRE_SENAL, estadisticaApuestas, crearCSV, leerCSV, etiqueta } from './registro.js';
 
 const STORAGE_KEY = 'ruletaPredictorState';
+const MAX_DESHACER = 20; // tiradas seguidas que se pueden corregir
 const DEFAULT_LATEST_MESSAGE = 'Ningún número registrado aún.';
 const MAX_HISTORIAL_REGISTROS = 1000;
 const MAX_REGISTRO = 20000; // tiradas completas por mesa (detector y CSV)
@@ -126,7 +129,7 @@ class RuletaPredictor {
     this.balanceTimeline = [];
     this.registro = [];
     this.pistas = []; // reglas en confirmación: { clave, desde, fecha, meta }
-    this.deshacer = null;
+    this.deshacer = [];
   }
 
   loadState(state) {
@@ -273,7 +276,7 @@ class RuletaPredictor {
         // Etapa C superada inmediatamente con el número de inicio
         this.etapaActual = 1; // Avanza a esperar Etapa D
         const res = {
-          mensaje: `Patrón activado por #${numero}. Etapa C superada ✅. Color que espera el patrón (Etapa D): ${this.patronActual[1].toUpperCase()}`,
+          mensaje: `Patrón activado por #${numero}. Etapa C superada. Color que espera el patrón (Etapa D): ${this.patronActual[1].toUpperCase()}`,
           acierto: true,
           etapa: 'C',
           completo: false,
@@ -317,7 +320,7 @@ class RuletaPredictor {
         this.patronActual = [];
         this.etapaActual = 0;
         const res = {
-          mensaje: `🎯 ¡Acierto en Etapa E! Secuencia C-D-E completada con éxito. Reiniciando ciclo secuencial.`,
+          mensaje: `¡Acierto en Etapa E! Secuencia C-D-E completada con éxito. Reiniciando ciclo secuencial.`,
           acierto: true,
           etapa: 'E',
           completo: true,
@@ -331,7 +334,7 @@ class RuletaPredictor {
 
       // Etapa D superada, ahora esperando Etapa E (fase de entrada/apuesta)
       const res = {
-        mensaje: `✅ Acierto en Etapa ${etapaLetra}. Color que espera el patrón (Etapa ${letras[this.etapaActual]}): ${this.patronActual[this.etapaActual].toUpperCase()}`,
+        mensaje: `Acierto en Etapa ${etapaLetra}. Color que espera el patrón (Etapa ${letras[this.etapaActual]}): ${this.patronActual[this.etapaActual].toUpperCase()}`,
         acierto: true,
         etapa: etapaLetra,
         completo: false,
@@ -350,7 +353,7 @@ class RuletaPredictor {
     this.patronActual = [];
     this.etapaActual = 0;
     const res = {
-      mensaje: `❌ Fallo en Etapa ${falloLetra}. Color esperado: ${esperado.toUpperCase()}, Salió: ${colorReal.toUpperCase()}. Patrón reiniciado.`,
+      mensaje: `Fallo en Etapa ${falloLetra}. Color esperado: ${esperado.toUpperCase()}, Salió: ${colorReal.toUpperCase()}. Patrón reiniciado.`,
       acierto: false,
       etapa: falloLetra,
       completo: false,
@@ -569,7 +572,7 @@ class RuletaPredictor {
       target = null;
       riesgo = 'MEDIO';
       diagnostico = `Aparición del ${etiqueta(nuevoNumero)}. Se aplicó la absorción del margen de la casa (${this.americana ? '5.26' : '2.70'}%). Simetrías suspendidas temporalmente.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → #${etiqueta(nuevoNumero)} Verde | Disrupción por Cero. Sin señal.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador}: #${etiqueta(nuevoNumero)} Verde | Disrupción por Cero. Sin señal.`;
     }
     // 2. CONFLUENCIA MÁXIMA: ETAPA E + RACHA DE VARIANZA ALINEADA
     else if (enEtapaE && esRachaColorSignificativa && targetOpuestoColor === colorEsperadoE) {
@@ -577,8 +580,8 @@ class RuletaPredictor {
       target = colorEsperadoE;
       targetType = 'color';
       riesgo = 'BAJO';
-      diagnostico = `⚡ La Etapa E y la racha apuntan al mismo color (${rColor.count} ${rColor.tipo.toUpperCase()}S, prob. real del contrario: ${rColor.probContrario}%). Se prueba ${target}.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → CONFLUENCIA ALTA | Patrón Etapa E + Racha de ${rColor.count} ${rColor.tipo.toUpperCase()} | Objetivo: [${target}].`;
+      diagnostico = `La Etapa E y la racha apuntan al mismo color (${rColor.count} ${rColor.tipo.toUpperCase()}S, prob. real del contrario: ${rColor.probContrario}%). Se prueba ${target}.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador}: CONFLUENCIA ALTA | Patrón Etapa E + Racha de ${rColor.count} ${rColor.tipo.toUpperCase()} | Objetivo: [${target}].`;
     }
     // 3. ACCIÓN POR ETAPA E DEL PATRÓN
     else if (enEtapaE) {
@@ -587,7 +590,7 @@ class RuletaPredictor {
       targetType = 'color';
       riesgo = 'MEDIO';
       diagnostico = `La secuencia llegó a la Etapa E. Se prueba ${target}.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → Etapa E | Se prueba ${target}.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador}: Etapa E | Se prueba ${target}.`;
     }
     // 4. CONDICIÓN FAVORABLE POR RACHA ANTIGRAVITY (COLOR)
     else if (esRachaColorSignificativa) {
@@ -596,7 +599,7 @@ class RuletaPredictor {
       targetType = 'color';
       riesgo = rColor.count >= 6 ? 'MEDIO-ALTO' : 'MEDIO';
       diagnostico = `Racha de ${rColor.count} ${rColor.tipo.toUpperCase()}S (Z = ${zScores.local >= 0 ? '+' : ''}${zScores.local}σ, prob. real de ${target}: ${rColor.probContrario}%). Se prueba ${target}.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → Racha ${rColor.count} ${rColor.tipo.toUpperCase()} | Z: ${zScores.local}σ | Se prueba ${target}.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador}: Racha ${rColor.count} ${rColor.tipo.toUpperCase()} | Z: ${zScores.local}σ | Se prueba ${target}.`;
     }
     // 5. CONDICIÓN FAVORABLE POR RACHA ANTIGRAVITY (PARIDAD)
     else if (esRachaParidadSignificativa) {
@@ -605,7 +608,7 @@ class RuletaPredictor {
       targetType = 'paridad';
       riesgo = rParidad.count >= 6 ? 'MEDIO-ALTO' : 'MEDIO';
       diagnostico = `Racha de ${rParidad.count} ${rParidad.tipo.toUpperCase()}ES (prob. real del contrario: ${rParidad.probContrario}%). Se prueba ${target}.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → Racha paridad ${rParidad.count} | Se prueba ${target}.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador}: Racha paridad ${rParidad.count} | Se prueba ${target}.`;
     }
     // 6. PRE-ALERTA (RACHA DE 3)
     else if (rColor.count === 3) {
@@ -614,7 +617,7 @@ class RuletaPredictor {
       targetType = 'color';
       riesgo = 'BAJO';
       diagnostico = `Racha de 3 ${rColor.tipo.toUpperCase()}S (prob. real del contrario: ${rColor.probContrario}%). A una tirada del umbral de racha.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → Pre-alerta Racha 3 ${rColor.tipo.toUpperCase()} | Reversión potencial a ${target}.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador}: Pre-alerta Racha 3 ${rColor.tipo.toUpperCase()} | Reversión potencial a ${target}.`;
     }
     // 7. SEGUIMIENTO DE PATRÓN (ETAPA C SUPERADA, ESPERANDO ETAPA D)
     else if (enEtapaD) {
@@ -623,7 +626,7 @@ class RuletaPredictor {
       targetType = 'color';
       riesgo = 'BAJO';
       diagnostico = `Etapa C superada. La Etapa D espera ${target}.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → Patrón en Etapa D | Esperado: [${target}].`;
+      mensajeLog = `Tirada #${this.totalTiradasContador}: Patrón en Etapa D | Esperado: [${target}].`;
     }
     // 8. FILTRO DE FRENO ACTIVO (ESPERAR)
     else {
@@ -631,7 +634,7 @@ class RuletaPredictor {
       target = null;
       riesgo = 'BAJO';
       diagnostico = `Todo dentro de lo normal (|Z| = ${Math.abs(zScores.local)}σ). La estrategia espera una racha de ${umbralRacha} o la Etapa E.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → #${etiqueta(nuevoNumero)} ${rColor.tipo.toUpperCase()} | Racha: ${rColor.count} | Sin señal.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador}: #${etiqueta(nuevoNumero)} ${rColor.tipo.toUpperCase()} | Racha: ${rColor.count} | Sin señal.`;
     }
 
     return {
@@ -732,7 +735,8 @@ class RuletaPredictor {
     const props = this.getPropiedades(numero);
     const previousBalance = this.saldoMartingala;
     const apuestaEnJuego = this.config.usarMartingala ? this.posicionAbierta : null;
-    this.deshacer = this.copiaEstado();
+    this.deshacer.push(this.copiaEstado());
+    if (this.deshacer.length > MAX_DESHACER) this.deshacer.shift();
     const etapaPendiente = this.patronActivo ? ['C', 'D', 'E'][this.etapaActual] : null;
 
     // 1. Resolver posición previa en juego
@@ -823,13 +827,14 @@ class RuletaPredictor {
       patronActual: [...this.patronActual] };
   }
 
+  get puedeDeshacer() { return this.deshacer.length > 0; }
+
   deshacerUltima() {
-    if (!this.deshacer) return null;
+    if (!this.puedeDeshacer) return null;
     const quitado = this.registro.pop();
     this.historialNumeros.pop();
     this.balanceTimeline.pop();
-    Object.assign(this, this.deshacer);
-    this.deshacer = null;
+    Object.assign(this, this.deshacer.pop());
     return quitado?.[COL.numero] ?? null;
   }
 
@@ -848,7 +853,7 @@ class RuletaPredictor {
       fila[COL.sesion] = f[COL.sesion] ?? 0;
       this.historialNumeros.at(-1).timestamp = f[COL.fecha] ? new Date(f[COL.fecha]).toISOString() : null;
     });
-    this.deshacer = null;
+    this.deshacer = [];
   }
 
   // Prueba la configuración actual sobre todas las tiradas ya registradas
@@ -1037,7 +1042,6 @@ const elements = {
   quickArrayClearBtn: document.getElementById('quickArrayClearBtn')
 };
 
-let selectedNumber = null;
 
 // ─────────────────────────────────────────────
 // HELPERS
@@ -1084,7 +1088,7 @@ const renderSequenceMonitor = () => {
   if (!activo) {
     if (ult?.completo) {
       elements.patternStatusBadge.classList.add('badge-success');
-      elements.patternBadgeText.textContent = '¡Patrón C-D-E Completado! 🎯';
+      elements.patternBadgeText.textContent = 'Patrón C-D-E completado';
     } else if (ult?.acierto === false) {
       elements.patternStatusBadge.classList.add('badge-failed');
       elements.patternBadgeText.textContent = `Fallo en Etapa ${ult.etapa || ''} (Reiniciado)`;
@@ -1105,10 +1109,10 @@ const renderSequenceMonitor = () => {
   }
 
   // Helper para pintar chips de color
-  const renderChip = (chipEl, stateEl, cardEl, color, stateText, cardClass) => {
+  const renderChip = (chipEl, stateEl, cardEl, color, stateText, cardClass, nombreIcono) => {
     if (!chipEl || !stateEl || !cardEl) return;
     cardEl.className = `step-card ${cardClass}`;
-    stateEl.textContent = stateText;
+    conIcono(stateEl, stateText, nombreIcono);
 
     if (!color) {
       chipEl.textContent = '—';
@@ -1126,7 +1130,7 @@ const renderSequenceMonitor = () => {
     if (ult && patron.length === 3) {
       renderChip(elements.stepChipC, elements.stepStateC, elements.stepCardC, patron[0], 'Evaluado', 'step-done');
       renderChip(elements.stepChipD, elements.stepStateD, elements.stepCardD, patron[1], 'Evaluado', 'step-done');
-      renderChip(elements.stepChipE, elements.stepStateE, elements.stepCardE, patron[2], ult.completo ? '¡Acierto! ✅' : 'Fallo ❌', ult.completo ? 'step-winner' : 'step-failed');
+      renderChip(elements.stepChipE, elements.stepStateE, elements.stepCardE, patron[2], ult.completo ? 'Acierto' : 'Fallo', ult.completo ? 'step-winner' : 'step-failed', ult.completo ? 'bien' : 'mal');
     } else {
       renderChip(elements.stepChipC, elements.stepStateC, elements.stepCardC, null, 'Inactivo', '');
       renderChip(elements.stepChipD, elements.stepStateD, elements.stepCardD, null, 'Inactivo', '');
@@ -1141,16 +1145,16 @@ const renderSequenceMonitor = () => {
     const c2 = patron[2];
 
     // Etapa C
-    renderChip(elements.stepChipC, elements.stepStateC, elements.stepCardC, c0, 'Superada ✅', 'step-done');
+    renderChip(elements.stepChipC, elements.stepStateC, elements.stepCardC, c0, 'Superada', 'step-done', 'bien');
 
     // Etapa D
     if (etapa === 1) {
-      renderChip(elements.stepChipD, elements.stepStateD, elements.stepCardD, c1, 'Esperando ⏳', 'step-waiting');
+      renderChip(elements.stepChipD, elements.stepStateD, elements.stepCardD, c1, 'Esperando', 'step-waiting', 'reloj');
       renderChip(elements.stepChipE, elements.stepStateE, elements.stepCardE, c2, 'Pendiente', '');
       elements.patternNextColor.textContent = `Etapa D: ${c1.toUpperCase()}`;
       elements.patternNextColor.className = `next-banner__color target-${c1.toLowerCase()}`;
     } else if (etapa === 2) {
-      renderChip(elements.stepChipD, elements.stepStateD, elements.stepCardD, c1, 'Superada ✅', 'step-done');
+      renderChip(elements.stepChipD, elements.stepStateD, elements.stepCardD, c1, 'Superada', 'step-done', 'bien');
       renderChip(elements.stepChipE, elements.stepStateE, elements.stepCardE, c2, 'En prueba', 'step-action');
       elements.patternNextColor.textContent = `Etapa E: ${c2.toUpperCase()}`;
       elements.patternNextColor.className = `next-banner__color target-${c2.toLowerCase()} target-pulse`;
@@ -1266,7 +1270,7 @@ const renderCopilot = (analisis) => {
 };
 
 // ─────────────────────────────────────────────
-// RENDER CONFIG → PILLS DEL HERO
+// RENDER CONFIG: PILLS DEL HERO
 // ─────────────────────────────────────────────
 const renderConfig = (config) => {
   if (!config) return;
@@ -1277,7 +1281,7 @@ const renderConfig = (config) => {
     elements.heroConfigFiltro.textContent = `Racha ≥ ${config.umbralRacha || 4}`;
   }
   if (elements.heroConfigMartingala) {
-    elements.heroConfigMartingala.textContent = config.usarMartingala ? 'Activada ✅' : 'Desactivada';
+    elements.heroConfigMartingala.textContent = config.usarMartingala ? 'Activada' : 'Desactivada';
   }
   if (elements.heroConfigModo) {
     elements.heroConfigModo.textContent = config.usarMartingala
@@ -1658,7 +1662,6 @@ const miles = (n) => Math.round(n).toLocaleString('es-CO');
 const renderMesas = () => {
   $('mesaSelect').replaceChildren(...mesas.lista.map((m) => new Option(m.nombre, m.id, false, m.id === mesas.activa)));
   $('mesaEliminar').disabled = mesas.lista.length < 2;
-  $('deshacerBtn').disabled = !predictor.deshacer;
 };
 
 const cambiarMesa = (id) => {
@@ -1690,7 +1693,6 @@ const renderSesgo = () => {
   const cilindro = predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO;
   const conteos = contarNumeros(predictor.registro.map((f) => f[COL.numero]), predictor.casillas);
   const s = analizarSesgo(conteos, cilindro);
-  if ($('dobleCero')) $('dobleCero').hidden = !predictor.americana;
   const m = s.mejor;
   $('sesgoPanel').dataset.estado = s.estado;
   $('sesgoTitulo').textContent = VEREDICTO[s.estado][0];
@@ -1980,7 +1982,6 @@ const initFusion = () => {
     mesas.lista = mesas.lista.filter((m) => m !== mesa);
     cambiarMesa(mesas.lista[0].id);
   });
-  $('deshacerBtn').addEventListener('click', deshacerTirada);
   $('calorVentana').addEventListener('change', renderCalor);
   $('resimularBtn').addEventListener('click', resimular);
   $('datos2021Btn').addEventListener('click', cargarDatos2021);
@@ -2009,6 +2010,7 @@ const refreshUI = () => {
   renderApuestas();
   renderCalor();
   renderLaboratorio();
+  renderSelector();
   updateLastSync();
 };
 
@@ -2022,14 +2024,9 @@ const resetSession = () => {
   predictor.resetState();
   predictor.actualizarConfig(config);
   saveState();
-  selectedNumber = null;
-  document.querySelectorAll('#roulettePad button.selected')
-    .forEach((b) => b.classList.remove('selected'));
-  const display = document.getElementById('selectedDisplay');
-  if (display) display.textContent = 'Ningún número seleccionado';
   refreshUI();
   logMessage('Sesión reiniciada con estado limpio', 'success');
-  setHeroLevel('Motor Antigravity Listo ⚡');
+  setHeroLevel('Listo para anotar');
 };
 
 // ─────────────────────────────────────────────
@@ -2074,84 +2071,26 @@ const handleConfigSubmit = (event) => {
 // ─────────────────────────────────────────────
 // CONSTRUCCIÓN DEL PAÑO DE RULETA (0 AL 36)
 // ─────────────────────────────────────────────
-const buildRoulettePad = () => {
-  const pad = document.getElementById('roulettePad');
-  if (!pad) return;
-  pad.innerHTML = '';
+let renderSelector = () => {};
 
-  const rows = [
-    [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36],
-    [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35],
-    [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34]
-  ];
-
-  rows.forEach((row) => {
-    row.forEach((num) => {
-      const color = RULETA_COLORES[num];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = num;
-      btn.className = color === 'rojo' ? 'num-red' : 'num-black';
-      btn.dataset.num = num;
-      btn.style.setProperty('--n', num);
-      btn.addEventListener('click', () => selectNumber(num, btn));
-      pad.appendChild(btn);
-    });
-  });
-
-  const zeroBtn = document.createElement('button');
-  zeroBtn.type = 'button';
-  zeroBtn.textContent = '0';
-  zeroBtn.className = 'num-green';
-  zeroBtn.dataset.num = 0;
-  zeroBtn.addEventListener('click', () => selectNumber(0, zeroBtn));
-  pad.appendChild(zeroBtn);
-
-  const doble = document.createElement('button');
-  doble.type = 'button';
-  doble.id = 'dobleCero';
-  doble.textContent = '00';
-  doble.className = 'num-green';
-  doble.dataset.num = DOBLE_CERO;
-  doble.hidden = !predictor.americana;
-  doble.addEventListener('click', () => selectNumber(DOBLE_CERO, doble));
-  pad.appendChild(doble);
+// Analizar miles de tiradas tarda: primero se responde al toque y luego se refresca lo demás
+let refrescoPendiente = 0;
+const refrescarDespues = () => {
+  clearTimeout(refrescoPendiente);
+  refrescoPendiente = setTimeout(refreshUI, 60);
 };
 
-const selectNumber = (num, btn) => {
-  document.querySelectorAll('#roulettePad button.selected')
-    .forEach((b) => b.classList.remove('selected'));
-  selectedNumber = num;
-  btn.classList.add('selected');
-  const color = RULETA_COLORES[num];
-  const label = color === 'rojo' ? 'Rojo' : color === 'negro' ? 'Negro' : 'Verde';
-  const display = document.getElementById('selectedDisplay');
-  if (display) display.textContent = `Seleccionado: #${etiqueta(num)} — ${label}`;
-};
-
-const handlePadSubmit = () => {
-  if (selectedNumber === null) {
-    alert('Por favor selecciona un número en el paño antes de confirmar.');
-    return;
-  }
-
-  setHeroLevel('Procesando tirada...');
+const anotarNumero = (numero) => {
   try {
-    const payload = predictor.agregarNumero(selectedNumber);
+    const payload = predictor.agregarNumero(numero);
     saveState();
-    refreshUI();
     logMessage(payload.logTexto, payload.logTone);
-    setHeroLevel('Tirada procesada');
+    setHeroLevel('Tirada anotada');
+    refrescarDespues();
+    return true;
   } catch (error) {
-    logMessage('Error al procesar tirada: ' + error.message, 'error');
-    setHeroLevel('Error procesando tirada');
-  } finally {
-    selectedNumber = null;
-    document.querySelectorAll('#roulettePad button.selected')
-      .forEach((b) => b.classList.remove('selected'));
-    const display = document.getElementById('selectedDisplay');
-    if (display) display.textContent = 'Ningún número seleccionado';
-    updateLastSync();
+    logMessage('Error al anotar la tirada: ' + error.message, 'error');
+    return false;
   }
 };
 
@@ -2183,7 +2122,7 @@ const handleFileChange = () => {
   const nameEl = elements.fileUploadName;
   if (!nameEl) return;
   if (file) {
-    nameEl.textContent = `📄 ${file.name}`;
+    conIcono(nameEl, file.name, 'archivo');
     nameEl.classList.add('has-file');
   } else {
     nameEl.textContent = 'Ningún archivo seleccionado';
@@ -2332,15 +2271,15 @@ const handleQuickArraySubmit = () => {
   saveState();
   refreshUI();
   logMessage(
-    `⚡ Entrada Sagaz: ${numeros.length} tiradas inyectadas en lote. Patrones completados: ${countCompletados}. Señales activas: ${countAcciones}.`,
+    `${numeros.length} tiradas cargadas. Patrones completados: ${countCompletados}. Señales activas: ${countAcciones}.`,
     'success'
   );
-  setHeroLevel(`Lote de ${numeros.length} tiradas inyectado ⚡`);
+  setHeroLevel(`Lote de ${numeros.length} tiradas cargado`);
 
   // Feedback visual en el botón
   if (elements.quickArraySubmitBtn) {
     const origText = elements.quickArraySubmitBtn.textContent;
-    elements.quickArraySubmitBtn.textContent = '¡Inyectado con Éxito! ✓';
+    conIcono(elements.quickArraySubmitBtn, 'Números cargados', 'bien');
     setTimeout(() => {
       elements.quickArraySubmitBtn.textContent = origText;
     }, 1800);
@@ -2385,6 +2324,7 @@ const init = () => {
     avisar: logMessage,
     alCambiarPistas: renderPortada
   });
+  renderSelector = iniciarSelector({ predictor, anotar: anotarNumero, deshacer: deshacerTirada });
   iniciarRadar({ avisar: logMessage });
   iniciarSueno();
 
@@ -2394,7 +2334,6 @@ const init = () => {
   logMessage(statusMessage, 'info');
 
   refreshUI();
-  buildRoulettePad();
 
   // Listeners principales
   elements.openConfigBtn.addEventListener('click', openModal);
@@ -2407,17 +2346,8 @@ const init = () => {
   // Atajos de teclado
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeModal();
-    if (e.key === 'Enter' && selectedNumber !== null) {
-      const tag = document.activeElement?.tagName?.toLowerCase();
-      if (tag !== 'input' && tag !== 'select' && tag !== 'textarea') {
-        e.preventDefault();
-        handlePadSubmit();
-      }
-    }
   });
 
-  const submitBtn = document.getElementById('submitNumBtn');
-  if (submitBtn) submitBtn.addEventListener('click', handlePadSubmit);
 
   // Entrada Sagaz (Pegar Arreglo Rápido)
   if (elements.quickArraySubmitBtn) {

@@ -1776,3 +1776,54 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
 .sueno__grafica text { fill: var(--text-secondary); font: 13px var(--font-sans); }
 .sueno__fin { color: var(--realce); }
 .sueno .trio strong { font-size: 1.15rem; }
+
+/* ── ÍCONOS ── */
+.icono { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn .icono, .step-state .icono, .file-upload__name .icono { margin-right: 0.4em; }
+.file-upload__icon.icono { width: 40px; height: 40px; stroke-width: 1.4; }
+
+/* ── SELECTOR DE NÚMEROS ── */
+.selector { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.4rem 0.9rem; align-items: center; min-height: 84px; }
+.selector [hidden] { display: none; }
+.selector__texto strong, .selector__texto span { display: block; }
+.selector__texto strong { font-size: 1.05rem; }
+.selector__texto span { font-size: 0.88rem; line-height: 1.4; color: var(--text-secondary); }
+.selector .btn { padding-inline: 0.9rem; }
+.selector #submitNumBtn:not([hidden]) + #deshacerBtn { display: none; }
+.ficha { display: grid; place-items: center; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; border-radius: var(--radio-numero); }
+.ficha.rojo { background: var(--roulette-red); }
+.ficha.negro { background: var(--casilla-negra); }
+.ficha.verde { background: var(--roulette-green); }
+.selector .ficha { width: 60px; height: 60px; font-size: 1.7rem; }
+.ficha.vacia { border: 1px dashed var(--border-strong); }
+.ultimas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.ultimas .ficha { height: 30px; font-size: 0.86rem; }
+.ultimas .ficha:first-child { outline: 2px solid var(--realce); outline-offset: 1px; }
+.ultimas:empty { display: none; }
+.confirmar { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; font-size: 0.95rem; color: var(--text-secondary); cursor: pointer; }
+.confirmar input { width: 22px; height: 22px; flex: none; accent-color: var(--realce); }
+.selector__teclado { margin: 0; font-size: 0.86rem; color: var(--text-secondary); }
+@media (hover: none) { .selector__teclado { display: none; } }
+
+/* En pantallas anchas, el paño como en la mesa: el cero a la izquierda y tres filas */
+.roulette-pad { grid-template-columns: repeat(13, minmax(0, 1fr)); grid-auto-rows: minmax(26px, auto); }
+.roulette-pad button { grid-row: span 2; aspect-ratio: auto; min-height: 56px; padding: 0; touch-action: manipulation; }
+.roulette-pad button.num-black { background: var(--casilla-negra); }
+.roulette-pad button.num-green { grid-column: 1; grid-row: 1 / span 6; height: auto; min-height: 0; margin: 0; }
+.roulette-pad.americana button.num-green { grid-row: 4 / span 3; }
+.roulette-pad.americana button.num-doble { grid-row: 1 / span 3; }
+.roulette-pad button:hover { transform: none; }
+.roulette-pad button:active { transform: scale(0.93); filter: brightness(1.35); }
+.roulette-pad button:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 2px; z-index: 3; }
+.roulette-pad button.selected { transform: none; }
+
+/* En el celular, en orden de 1 a 36 y con botones grandes */
+@media (max-width: 760px) {
+  .selector { height: 104px; } /* alto fijo: los botones no se mueven entre un toque y otro */
+  .roulette-pad { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; gap: 5px; }
+  .roulette-pad button { grid-row: auto; min-height: 52px; font-size: 1.2rem; }
+  .roulette-pad button.num-green { grid-column: 1 / -1; grid-row: auto; min-height: 48px; }
+  .roulette-pad.americana button.num-green { grid-column: span 3; grid-row: auto; }
+  .ultimas { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .ultimas .ficha:nth-child(n + 11) { display: none; }
+}

@@ -73,3 +73,9 @@ Compara cada zona con la frecuencia que hace falta para ganar (el pleno paga 35 
 ## Modo sueño
 
 `docs/sueno.js` calcula el resultado típico y la probabilidad de terminar perdiendo para cada acierto a color. Es una simulación, no una predicción.
+
+## Anotar tiradas
+
+`docs/selector.js`: un toque anota el número y muestra qué se sabe de él en la mesa. "Deshacer" corrige hasta 20 tiradas seguidas. Se puede pedir confirmación antes de anotar o usar el teclado (número y Enter, Ctrl + Z).
+
+Los íconos son SVG (`docs/iconos.js`); el proyecto no usa emojis.
