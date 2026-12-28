@@ -18,7 +18,7 @@ const crear = (tag, texto, clase) => {
   return e;
 };
 
-export const iniciarLaboratorio = ({ predictor, cilindro, guardar, avisar }) => {
+export const iniciarLaboratorio = ({ predictor, cilindro, guardar, avisar, alCambiarPistas }) => {
   let ultimaBusqueda = null; // { clave, resultado }
 
   const claveDatos = () => `${predictor.registro.length}:${predictor.totalTiradasContador}:${predictor.casillas}`;
@@ -37,6 +37,7 @@ export const iniciarLaboratorio = ({ predictor, cilindro, guardar, avisar }) => 
     });
     guardar();
     dibujarPistas();
+    alCambiarPistas();
     avisar(`Pista guardada: ${describir(clave, cilindro())}. Solo cuentan las tiradas nuevas.`, 'success');
   };
 
@@ -99,6 +100,7 @@ export const iniciarLaboratorio = ({ predictor, cilindro, guardar, avisar }) => 
         predictor.pistas = predictor.pistas.filter((x) => x !== p);
         guardar();
         dibujarPistas();
+        alCambiarPistas();
       });
       const cabeza = crear('div', undefined, 'pista__cabeza');
       cabeza.append(crear('h4', describir(p.clave, cilindro())), crear('strong', ESTADO[v.estado]));

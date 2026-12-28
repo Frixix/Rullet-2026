@@ -29,9 +29,10 @@
           <div class="portada__texto">
             <h2 id="portadaTitulo" aria-live="polite"></h2>
             <p id="portadaTexto"></p>
+            <div class="decision" id="decision" aria-live="polite"><strong id="decisionTitulo"></strong><span id="decisionTexto"></span></div>
             <div class="trio">
               <div><strong id="portadaConfianza">—</strong><span>Confianza</span></div>
-              <div><strong id="portadaFrecuencia">—</strong><span>Frecuencia</span></div>
+              <div><strong id="portadaEsperada">—</strong><span>Ventaja esperada</span></div>
               <div><strong id="portadaEtapaE">—</strong><span>Etapa E</span></div>
             </div>
             <a class="btn primary btn--large portada__accion" href="#sequenceInput">Anotar tirada</a>
@@ -172,7 +173,7 @@
             </header>
 
             <p class="panel__subtext">
-              Cada número inicial activa su terna de colores teórica. Supera la Etapa C, valida en Etapa D y ejecuta la entrada estratégica en Etapa E.
+              Cada número inicial activa su terna de colores teórica. La C se cumple sola, la D confirma y en la E se prueba el color. Es una estrategia en estudio, no una recomendación.
             </p>
 
             <!-- STEPS GRID C - D - E -->
@@ -207,11 +208,11 @@
               <div class="step-card step-card--trigger" id="stepCardE">
                 <div class="step-card__header">
                   <span class="step-pill">3</span>
-                  <span class="step-title">Etapa E (Acción)</span>
+                  <span class="step-title">Etapa E</span>
                   <span class="step-state" id="stepStateE">Inactivo</span>
                 </div>
                 <div class="step-card__body">
-                  <span class="step-color-label">Disparo Apuesta:</span>
+                  <span class="step-color-label">Color en prueba:</span>
                   <div class="step-chip" id="stepChipE">—</div>
                 </div>
               </div>
@@ -219,7 +220,7 @@
 
             <!-- BANNER PRÓXIMO OBJETIVO C-D-E -->
             <div class="pattern-next-banner" id="patternNextBanner">
-              <span class="next-banner__tag">Próximo Objetivo Sugerido:</span>
+              <span class="next-banner__tag">El patrón espera:</span>
               <strong id="patternNextColor" class="next-banner__color">
                 Ninguno — Registra un número para iniciar
               </strong>
@@ -231,11 +232,11 @@
             <header class="panel__header">
               <div>
                 <p class="eyebrow">Probabilidad Condicional & Varianza</p>
-                <h2>Radar Antigravity</h2>
+                <h2>Rachas y señales</h2>
               </div>
               <div id="copilotSignal" class="copilot-signal signal-esperar">
                 <span class="signal-dot"></span>
-                <span id="signalText" class="signal-text">[FILTRO DE FRENO: ESPERAR]</span>
+                <span id="signalText" class="signal-text">Sin señal</span>
               </div>
             </header>
 
@@ -252,9 +253,9 @@
                 <span id="copilotVarianceStatus" class="copilot-card__sub">Rango estocástico normal</span>
               </div>
               <div class="copilot-card">
-                <span class="copilot-card__label">Nivel de Riesgo</span>
-                <strong id="copilotRisk" class="copilot-card__value risk-low">BAJO</strong>
-                <span id="copilotFilterStatus" class="copilot-card__sub">Filtro de Freno ACTIVO</span>
+                <span class="copilot-card__label">Pérdida esperada</span>
+                <strong id="copilotRisk" class="copilot-card__value">—</strong>
+                <span id="copilotFilterStatus" class="copilot-card__sub">De cada peso apostado, en promedio</span>
               </div>
               <div class="copilot-card">
                 <span class="copilot-card__label">Gestión Factor Cero</span>
@@ -266,7 +267,7 @@
             <!-- DIAGNÓSTICO DETALLADO -->
             <div class="copilot-banner">
               <div class="copilot-banner__header">
-                <span class="copilot-badge">Diagnóstico Cuantitativo</span>
+                <span class="copilot-badge">Qué ve la estrategia</span>
                 <span id="copilotTarget" class="copilot-target">Sin objetivo activo</span>
               </div>
               <p id="copilotDiagnosis" class="copilot-diagnosis">
@@ -290,7 +291,8 @@
           <div class="datos">
             <div><span>Tiradas de la mesa</span><strong id="sesgoTotal">0</strong></div>
             <div class="datos__ancho"><span>Zona más cargada</span><strong id="sesgoZona">—</strong><small id="sesgoZonaVeces"></small></div>
-            <div><span>Ventaja observada</span><strong id="sesgoVentaja">—</strong><small>Incluye la suerte</small></div>
+            <div><span>Ventaja esperada</span><strong id="sesgoVentaja">—</strong><small id="sesgoVentajaNota"></small></div>
+            <div><span>¿Está inclinada?</span><strong id="sesgoInclinacion">—</strong><small id="sesgoInclinacionNota"></small></div>
             <div><span>Ventaja demostrada</span><strong id="sesgoPiso">—</strong><small>Solo sirve si es positiva</small></div>
             <div><span>Un desorden así en ruleta sana</span><strong id="sesgoGlobal">—</strong><small>Menos de 1 % es raro</small></div>
           </div>

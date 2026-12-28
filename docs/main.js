@@ -1,7 +1,8 @@
-import { CILINDRO_EUROPEO, CILINDRO_AMERICANO, DOBLE_CERO, MIN_TIRADAS, contarNumeros, analizarSesgo, confianzaEthier } from './sesgo.js';
+import { CILINDRO_EUROPEO, CILINDRO_AMERICANO, DOBLE_CERO, MIN_TIRADAS, contarNumeros, analizarSesgo, analizarInclinacion, ventajaEsperada, confianzaEthier } from './sesgo.js';
 import { ranking, probarSeguimiento } from './calor.js';
-import { esDeCilindro } from './buscador.js';
-import { tiradasRepetidas } from './calidad.js';
+import { esDeCilindro, evaluarPista, describir } from './buscador.js';
+import { tiradasRepetidas, revisarCambio } from './calidad.js';
+import { decidir } from './decision.js';
 import { iniciarLaboratorio } from './laboratorio.js';
 import { dibujarRueda } from './rueda.js';
 import { COL, NOMBRE_SENAL, estadisticaApuestas, crearCSV, leerCSV, etiqueta } from './registro.js';
@@ -271,7 +272,7 @@ class RuletaPredictor {
         // Etapa C superada inmediatamente con el número de inicio
         this.etapaActual = 1; // Avanza a esperar Etapa D
         const res = {
-          mensaje: `Patrón activado por #${numero}. Etapa C superada ✅. Próximo color esperado (Etapa D): ${this.patronActual[1].toUpperCase()}`,
+          mensaje: `Patrón activado por #${numero}. Etapa C superada ✅. Color que espera el patrón (Etapa D): ${this.patronActual[1].toUpperCase()}`,
           acierto: true,
           etapa: 'C',
           completo: false,
@@ -329,7 +330,7 @@ class RuletaPredictor {
 
       // Etapa D superada, ahora esperando Etapa E (fase de entrada/apuesta)
       const res = {
-        mensaje: `✅ Acierto en Etapa ${etapaLetra}. ¡Atención! Próximo color esperado (Etapa ${letras[this.etapaActual]} - Fase de Disparo): ${this.patronActual[this.etapaActual].toUpperCase()}`,
+        mensaje: `✅ Acierto en Etapa ${etapaLetra}. Color que espera el patrón (Etapa ${letras[this.etapaActual]}): ${this.patronActual[this.etapaActual].toUpperCase()}`,
         acierto: true,
         etapa: etapaLetra,
         completo: false,
@@ -567,7 +568,7 @@ class RuletaPredictor {
       target = null;
       riesgo = 'MEDIO';
       diagnostico = `Aparición del ${etiqueta(nuevoNumero)}. Se aplicó la absorción del margen de la casa (${this.americana ? '5.26' : '2.70'}%). Simetrías suspendidas temporalmente.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → #${etiqueta(nuevoNumero)} Verde | Disrupción por Cero. Filtro: [ESPERAR].`;
+      mensajeLog = `Tirada #${this.totalTiradasContador} → #${etiqueta(nuevoNumero)} Verde | Disrupción por Cero. Sin señal.`;
     }
     // 2. CONFLUENCIA MÁXIMA: ETAPA E + RACHA DE VARIANZA ALINEADA
     else if (enEtapaE && esRachaColorSignificativa && targetOpuestoColor === colorEsperadoE) {
@@ -575,7 +576,7 @@ class RuletaPredictor {
       target = colorEsperadoE;
       targetType = 'color';
       riesgo = 'BAJO';
-      diagnostico = `⚡ CONFLUENCIA: la Etapa E del Patrón coincide exactamente con la reversión de racha Antigravity (${rColor.count} ${rColor.tipo.toUpperCase()}S, prob. real del contrario: ${rColor.probContrario}%). Entrada recomendada hacia ${target}.`;
+      diagnostico = `⚡ La Etapa E y la racha apuntan al mismo color (${rColor.count} ${rColor.tipo.toUpperCase()}S, prob. real del contrario: ${rColor.probContrario}%). Se prueba ${target}.`;
       mensajeLog = `Tirada #${this.totalTiradasContador} → CONFLUENCIA ALTA | Patrón Etapa E + Racha de ${rColor.count} ${rColor.tipo.toUpperCase()} | Objetivo: [${target}].`;
     }
     // 3. ACCIÓN POR ETAPA E DEL PATRÓN
@@ -584,8 +585,8 @@ class RuletaPredictor {
       target = colorEsperadoE;
       targetType = 'color';
       riesgo = 'MEDIO';
-      diagnostico = `🎯 FASE DE DISPARO: La Secuencia C-D-E alcanzó la Etapa E. Próxima tirada es el objetivo de acción hacia ${target}.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → Disparo Etapa E | Objetivo de patrón: [${target}].`;
+      diagnostico = `La secuencia llegó a la Etapa E. Se prueba ${target}.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador} → Etapa E | Se prueba ${target}.`;
     }
     // 4. CONDICIÓN FAVORABLE POR RACHA ANTIGRAVITY (COLOR)
     else if (esRachaColorSignificativa) {
@@ -593,8 +594,8 @@ class RuletaPredictor {
       target = targetOpuestoColor;
       targetType = 'color';
       riesgo = rColor.count >= 6 ? 'MEDIO-ALTO' : 'MEDIO';
-      diagnostico = `FILTRO DE FRENO SUPERADO: Racha activa de ${rColor.count} ${rColor.tipo.toUpperCase()}S (Z = ${zScores.local >= 0 ? '+' : ''}${zScores.local}σ, prob. real de ${target}: ${rColor.probContrario}%). Señal de la estrategia hacia ${target}.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → Racha ${rColor.count} ${rColor.tipo.toUpperCase()} | Z: ${zScores.local}σ | Señal: [CONDICIÓN FAVORABLE] → ${target}.`;
+      diagnostico = `Racha de ${rColor.count} ${rColor.tipo.toUpperCase()}S (Z = ${zScores.local >= 0 ? '+' : ''}${zScores.local}σ, prob. real de ${target}: ${rColor.probContrario}%). Se prueba ${target}.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador} → Racha ${rColor.count} ${rColor.tipo.toUpperCase()} | Z: ${zScores.local}σ | Se prueba ${target}.`;
     }
     // 5. CONDICIÓN FAVORABLE POR RACHA ANTIGRAVITY (PARIDAD)
     else if (esRachaParidadSignificativa) {
@@ -602,8 +603,8 @@ class RuletaPredictor {
       target = targetOpuestoParidad;
       targetType = 'paridad';
       riesgo = rParidad.count >= 6 ? 'MEDIO-ALTO' : 'MEDIO';
-      diagnostico = `FILTRO DE FRENO SUPERADO: Racha de ${rParidad.count} ${rParidad.tipo.toUpperCase()}ES (prob. real del contrario: ${rParidad.probContrario}%). Señal de la estrategia hacia ${target}.`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → Racha paridad ${rParidad.count} | Señal: [CONDICIÓN FAVORABLE] → ${target}.`;
+      diagnostico = `Racha de ${rParidad.count} ${rParidad.tipo.toUpperCase()}ES (prob. real del contrario: ${rParidad.probContrario}%). Se prueba ${target}.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador} → Racha paridad ${rParidad.count} | Se prueba ${target}.`;
     }
     // 6. PRE-ALERTA (RACHA DE 3)
     else if (rColor.count === 3) {
@@ -611,7 +612,7 @@ class RuletaPredictor {
       target = targetOpuestoColor;
       targetType = 'color';
       riesgo = 'BAJO';
-      diagnostico = `PRE-ALERTA ANTIGRAVITY: Racha de 3 ${rColor.tipo.toUpperCase()}S (prob. real del contrario: ${rColor.probContrario}%). A una tirada del umbral de racha.`;
+      diagnostico = `Racha de 3 ${rColor.tipo.toUpperCase()}S (prob. real del contrario: ${rColor.probContrario}%). A una tirada del umbral de racha.`;
       mensajeLog = `Tirada #${this.totalTiradasContador} → Pre-alerta Racha 3 ${rColor.tipo.toUpperCase()} | Reversión potencial a ${target}.`;
     }
     // 7. SEGUIMIENTO DE PATRÓN (ETAPA C SUPERADA, ESPERANDO ETAPA D)
@@ -620,7 +621,7 @@ class RuletaPredictor {
       target = colorEsperadoD;
       targetType = 'color';
       riesgo = 'BAJO';
-      diagnostico = `SEGUIMIENTO DE SECUENCIA: Etapa C superada. En espera de confirmación en Etapa D hacia ${target}. Filtro de Freno activo para apuestas.`;
+      diagnostico = `Etapa C superada. La Etapa D espera ${target}.`;
       mensajeLog = `Tirada #${this.totalTiradasContador} → Patrón en Etapa D | Esperado: [${target}].`;
     }
     // 8. FILTRO DE FRENO ACTIVO (ESPERAR)
@@ -628,8 +629,8 @@ class RuletaPredictor {
       signal = 'ESPERAR';
       target = null;
       riesgo = 'BAJO';
-      diagnostico = `FILTRO DE FRENO ACTIVO: Distribución dentro de varianza ordinaria (|Z| = ${Math.abs(zScores.local)}σ). Preservar capital y evitar apuestas no autorizadas hasta superar umbral (Racha ≥ ${umbralRacha} o avance a Etapa E).`;
-      mensajeLog = `Tirada #${this.totalTiradasContador} → #${etiqueta(nuevoNumero)} ${rColor.tipo.toUpperCase()} | Racha: ${rColor.count} | Filtro: [ESPERAR].`;
+      diagnostico = `Todo dentro de lo normal (|Z| = ${Math.abs(zScores.local)}σ). La estrategia espera una racha de ${umbralRacha} o la Etapa E.`;
+      mensajeLog = `Tirada #${this.totalTiradasContador} → #${etiqueta(nuevoNumero)} ${rColor.tipo.toUpperCase()} | Racha: ${rColor.count} | Sin señal.`;
     }
 
     return {
@@ -1096,7 +1097,7 @@ const renderSequenceMonitor = () => {
       elements.patternBadgeText.textContent = `Patrón #${origen}: Etapa C Superada`;
     } else if (etapa === 2) {
       elements.patternStatusBadge.classList.add('badge-trigger');
-      elements.patternBadgeText.textContent = `⚡ ¡ETAPA E ACTIVA! Disparo hacia ${patron[2]?.toUpperCase()}`;
+      elements.patternBadgeText.textContent = `Etapa E: ${patron[2]?.toUpperCase()}`;
     } else {
       elements.patternBadgeText.textContent = `Patrón #${origen} Iniciado`;
     }
@@ -1145,12 +1146,12 @@ const renderSequenceMonitor = () => {
     if (etapa === 1) {
       renderChip(elements.stepChipD, elements.stepStateD, elements.stepCardD, c1, 'Esperando ⏳', 'step-waiting');
       renderChip(elements.stepChipE, elements.stepStateE, elements.stepCardE, c2, 'Pendiente', '');
-      elements.patternNextColor.textContent = `Etapa D → Apostar o Validar: ${c1.toUpperCase()}`;
+      elements.patternNextColor.textContent = `Etapa D: ${c1.toUpperCase()}`;
       elements.patternNextColor.className = `next-banner__color target-${c1.toLowerCase()}`;
     } else if (etapa === 2) {
       renderChip(elements.stepChipD, elements.stepStateD, elements.stepCardD, c1, 'Superada ✅', 'step-done');
-      renderChip(elements.stepChipE, elements.stepStateE, elements.stepCardE, c2, '¡DISPARO! 🎯', 'step-action');
-      elements.patternNextColor.textContent = `🎯 ETAPA E → DISPARO DE APUESTA A: ${c2.toUpperCase()}`;
+      renderChip(elements.stepChipE, elements.stepStateE, elements.stepCardE, c2, 'En prueba', 'step-action');
+      elements.patternNextColor.textContent = `Etapa E: ${c2.toUpperCase()}`;
       elements.patternNextColor.className = `next-banner__color target-${c2.toLowerCase()} target-pulse`;
     }
   }
@@ -1164,16 +1165,15 @@ const renderCopilot = (analisis) => {
 
   if (!analisis) {
     elements.copilotSignal.className = 'copilot-signal signal-esperar';
-    if (elements.signalText) elements.signalText.textContent = '[FILTRO DE FRENO: ESPERAR]';
+    if (elements.signalText) elements.signalText.textContent = 'Sin señal';
     if (elements.copilotStreak) elements.copilotStreak.textContent = '0 — Neutro';
     if (elements.copilotStreakProb) elements.copilotStreakProb.textContent = 'Próximo contrario: 48.65%';
     if (elements.copilotZScore) elements.copilotZScore.textContent = '0.00σ';
     if (elements.copilotVarianceStatus) elements.copilotVarianceStatus.textContent = 'Rango estocástico normal';
     if (elements.copilotRisk) {
-      elements.copilotRisk.textContent = 'BAJO';
-      elements.copilotRisk.className = 'copilot-card__value risk-low';
+      elements.copilotRisk.textContent = pct(1 - 2 * predictor.probSimple);
     }
-    if (elements.copilotFilterStatus) elements.copilotFilterStatus.textContent = 'Filtro de Freno ACTIVO';
+    if (elements.copilotFilterStatus) elements.copilotFilterStatus.textContent = 'De cada peso apostado, en promedio';
     if (elements.copilotZeroGap) elements.copilotZeroGap.textContent = '0 tiradas';
     if (elements.copilotZeroRatio) elements.copilotZeroRatio.textContent = 'Obs: 0% | Esp: 2.70%';
     if (elements.copilotTarget) elements.copilotTarget.textContent = 'Sin objetivo activo';
@@ -1190,22 +1190,22 @@ const renderCopilot = (analisis) => {
 
   if (sig === 'CONFLUENCIA_ALTA') {
     elements.copilotSignal.classList.add('signal-confluencia');
-    elements.signalText.textContent = `[CONFLUENCIA ALTA: ${analisis.target}]`;
+    elements.signalText.textContent = `Etapa E y racha: ${analisis.target}`;
   } else if (sig === 'CONDICION_FAVORABLE') {
     elements.copilotSignal.classList.add('signal-accion');
-    elements.signalText.textContent = `[CONDICIÓN FAVORABLE: ${analisis.target}]`;
+    elements.signalText.textContent = `Racha: ${analisis.target}`;
   } else if (sig === 'ACCION_PATRON_E') {
     elements.copilotSignal.classList.add('signal-patron-e');
-    elements.signalText.textContent = `[ACCIÓN ETAPA E: ${analisis.target}]`;
+    elements.signalText.textContent = `Etapa E: ${analisis.target}`;
   } else if (sig === 'PRE_ALERTA') {
     elements.copilotSignal.classList.add('signal-alerta');
-    elements.signalText.textContent = `[PRE-ALERTA: RACHA DE 3]`;
+    elements.signalText.textContent = 'Racha de 3';
   } else if (sig === 'SEGUIMIENTO_PATRON') {
     elements.copilotSignal.classList.add('signal-seguimiento');
-    elements.signalText.textContent = `[SEGUIMIENTO: ETAPA D]`;
+    elements.signalText.textContent = 'Esperando etapa D';
   } else {
     elements.copilotSignal.classList.add('signal-esperar');
-    elements.signalText.textContent = '[FILTRO DE FRENO: ESPERAR]';
+    elements.signalText.textContent = 'Sin señal';
   }
 
   // Racha
@@ -1233,26 +1233,9 @@ const renderCopilot = (analisis) => {
             : 'Rango Estocástico Normal';
   }
 
-  // Riesgo
-  if (elements.copilotRisk) {
-    elements.copilotRisk.textContent = analisis.riesgo || 'BAJO';
-    const riskClass =
-      analisis.riesgo === 'ALTO' || analisis.riesgo === 'MEDIO-ALTO'
-        ? 'risk-high'
-        : analisis.riesgo === 'MEDIO'
-          ? 'risk-med'
-          : 'risk-low';
-    elements.copilotRisk.className = `copilot-card__value ${riskClass}`;
-  }
-
-  if (elements.copilotFilterStatus) {
-    elements.copilotFilterStatus.textContent =
-      sig === 'CONFLUENCIA_ALTA' || sig === 'CONDICION_FAVORABLE' || sig === 'ACCION_PATRON_E'
-        ? 'Dintel SUPERADO (Acción Válida)'
-        : sig === 'PRE_ALERTA'
-          ? 'Precalentando Dintel'
-          : 'Filtro de Freno ACTIVO';
-  }
+  // Lo que cuesta cada apuesta mientras no haya una ventaja demostrada
+  elements.copilotRisk.textContent = pct(1 - 2 * predictor.probSimple);
+  elements.copilotFilterStatus.textContent = 'De cada peso apostado, en promedio';
 
   // Factor Cero
   const c = analisis.ceroStats;
@@ -1273,8 +1256,8 @@ const renderCopilot = (analisis) => {
   // Objetivo y Diagnóstico
   if (elements.copilotTarget) {
     elements.copilotTarget.textContent = analisis.target
-      ? `Objetivo: Entrada a ${analisis.target}`
-      : 'Sin objetivo (Preservación de capital)';
+      ? `La estrategia elige ${analisis.target}`
+      : 'Sin elección';
   }
   if (elements.copilotDiagnosis) {
     elements.copilotDiagnosis.textContent = analisis.diagnostico || '';
@@ -1698,7 +1681,7 @@ const VEREDICTO = {
   'sin-datos': ['Registra tiradas de esta mesa', () => `El análisis empieza a valer desde ${miles(MIN_TIRADAS)} tiradas de la misma ruleta física.`],
   'faltan-datos': ['Todavía no se puede saber', (s) => `Llevas ${miles(s.total)} de ${miles(MIN_TIRADAS)} tiradas mínimas. Lo que se ve abajo puede ser pura suerte.`],
   'sin-evidencia': ['Sin desviación demostrada', () => 'La zona más fuerte está dentro de lo que hace una ruleta sana. Aquí manda la casa.'],
-  sospecha: ['Mesa sospechosa: sigue registrando', () => 'Va más cargada de lo normal, pero 1 de cada 10 ruletas sanas también llega a este punto. Aún no es ventaja.'],
+  sospecha: ['Mesa sospechosa: sigue registrando', () => 'Va más cargada de lo normal, pero 1 de cada 20 ruletas sanas también llega a este punto. Aún no es ventaja.'],
   confirmado: ['Desviación confirmada', () => 'Esta zona supera lo que paga el casino. Menos de 1 de cada 100 ruletas sanas da esta señal. Deja de valer si mueven, cambian o reparan el cilindro.']
 };
 
@@ -1715,7 +1698,12 @@ const renderSesgo = () => {
   $('sesgoTotal').textContent = miles(s.total);
   $('sesgoZona').textContent = m ? m.numeros.map(etiqueta).join(' · ') : '—';
   $('sesgoZonaVeces').textContent = m ? `${miles(m.veces)} veces, lo normal son ${miles(s.total * m.k / predictor.casillas)}` : 'Sin datos';
-  $('sesgoVentaja').textContent = m ? conSigno(m.ventaja) : '—';
+  const lider = conteos.indexOf(Math.max(...conteos));
+  $('sesgoVentaja').textContent = s.total ? conSigno(ventajaEsperada(conteos, lider)) : '—';
+  $('sesgoVentajaNota').textContent = s.total ? `Del ${etiqueta(lider)}, sin contar la suerte` : '';
+  const inc = analizarInclinacion(conteos, cilindro);
+  $('sesgoInclinacion').textContent = inc.estado === 'faltan-datos' ? '—' : inc.confirmada ? 'Sí' : 'No se ve';
+  $('sesgoInclinacionNota').textContent = inc.confirmada ? `Hacia ${inc.numeros.map(etiqueta).join(' · ')}` : `Desde ${miles(MIN_TIRADAS)} tiradas`;
   $('sesgoPiso').textContent = m && s.total >= MIN_TIRADAS ? conSigno(m.piso) : '—';
   $('sesgoGlobal').textContent = s.total >= 185 ? pct(s.pGlobal) : '—';
   $('sesgoFalta').textContent =
@@ -1748,7 +1736,8 @@ const renderPortada = () => {
   const cilindro = predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO;
   const s = analizarSesgo(conteos, cilindro);
   const e = confianzaEthier(conteos);
-  const zona = s.estado === 'confirmado' ? s.mejor.numeros : null;
+  const inclinacion = analizarInclinacion(conteos, cilindro);
+  const zona = s.estado === 'confirmado' ? s.mejor.numeros : inclinacion.confirmada ? inclinacion.numeros : null;
   // Con muy pocas tiradas no hay un número que valga la pena señalar
   const lider = e && s.total >= 37 ? e.numero : null;
   dibujarRueda($('rueda'), {
@@ -1757,17 +1746,29 @@ const renderPortada = () => {
   });
 
   const normal = s.total / predictor.casillas;
-  $('portadaTitulo').textContent = zona ? 'Ruleta desviada'
+  $('portadaTitulo').textContent = zona ? (s.estado === 'confirmado' ? 'Ruleta desviada' : 'Ruleta inclinada')
     : lider === null ? 'Anota las primeras tiradas' : `El ${etiqueta(lider)} va adelante`;
   $('portadaTexto').textContent = zona
-    ? `La zona ${zona.map(etiqueta).join(' · ')} supera lo que paga el casino. Confírmala con tiradas nuevas.`
+    ? `Carga hacia ${zona.map(etiqueta).join(' · ')}.`
     : lider === null ? 'La ruleta se va dibujando con cada número que anotes.'
-      : `Salió ${miles(e.veces)} veces; lo normal son ${miles(normal)}. ${s.estado === 'faltan-datos'
-        ? `Faltan ${miles(MIN_TIRADAS - s.total)} tiradas para empezar a sacar conclusiones.`
-        : s.estado === 'sospecha' ? 'La mesa es sospechosa: sigue anotando.' : 'Todavía no prueba que la ruleta esté desviada.'}`;
+      : `Salió ${miles(e.veces)} veces; lo normal son ${miles(normal)}.`;
   const [ok, intentos] = estadisticaApuestas(predictor.registro).etapas.E;
   $('portadaConfianza').textContent = lider === null ? '—' : e.confianza < 0.01 ? '< 1 %' : e.confianza > 0.999 ? '> 99,9 %' : pct(e.confianza);
-  $('portadaFrecuencia').textContent = lider === null ? '—' : `1 de ${e.cadaCuantas.toLocaleString('es-CO', { maximumFractionDigits: 1 })}`;
+  // Con zona confirmada importa la zona; si no, el número que va adelante
+  const esperada = inclinacion.confirmada ? inclinacion.esperada : lider === null ? null : ventajaEsperada(conteos, lider);
+  $('portadaEsperada').textContent = esperada === null ? '—' : conSigno(esperada);
+
+  const cambio = revisarCambio(predictor.registro.map((f) => f[COL.numero]), predictor.casillas);
+  const primera = predictor.totalTiradasContador - predictor.registro.length + 1;
+  const d = decidir({
+    total: s.total, sesgo: s, inclinacion, cambio: Boolean(cambio.cambio),
+    // En una americana, 300 tiradas sin un solo 00 casi nunca pasan (1 de cada 3.000)
+    sinDobleCero: predictor.americana && s.total >= 300 && !conteos[DOBLE_CERO],
+    pistas: predictor.pistas.map((p) => ({ ...p, ...evaluarPista(p, predictor.registro, cilindro, primera), nombre: describir(p.clave, cilindro) }))
+  });
+  $('decision').dataset.tono = d.tono;
+  $('decisionTitulo').textContent = d.titulo;
+  $('decisionTexto').textContent = d.texto;
   $('portadaEtapaE').textContent = intentos ? pct(ok / intentos) : '—';
 };
 
@@ -2380,7 +2381,8 @@ const init = () => {
     predictor,
     cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),
     guardar: saveState,
-    avisar: logMessage
+    avisar: logMessage,
+    alCambiarPistas: renderPortada
   });
 
   const statusMessage = predictor.historialNumeros.length

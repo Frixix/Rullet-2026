@@ -18,14 +18,14 @@ export const CILINDRO_AMERICANO = [
 ];
 
 export const MIN_TIRADAS = 1000;
-const TAMANOS = [1, 3, 5, 9]; // números vecinos por zona
+const TAMANOS = [1, 2, 3, 5, 7, 9, 12, 18]; // números vecinos por zona
 
-// Umbrales calibrados con 20.000 ruletas sanas simuladas de 1.000 a 20.000
-// tiradas, revisando el resultado durante toda la sesión:
-//   4.3 → menos de 1 de cada 100 ruletas sanas da una falsa confirmación
-//   3.55 → cerca de 1 de cada 10 ruletas sanas llega a "sospechosa"
-export const Z_CONFIRMADO = 4.3;
-export const Z_SOSPECHA = 3.55;
+// Umbrales calibrados con 20.000 ruletas sanas simuladas de 1.000 a 20.000 tiradas,
+// revisando el resultado durante toda la sesión. Las dos pruebas (zona e inclinación)
+// juntas dan menos de 1 falsa confirmación por cada 100 ruletas sanas.
+export const Z_CONFIRMADO = 4.5;
+export const Z_SOSPECHA = 3.8;
+const ONDA_CONFIRMADA = 16.6;
 
 export const contarNumeros = (numeros, casillas) => {
   const c = new Array(casillas).fill(0);
@@ -103,4 +103,50 @@ export const confianzaEthier = (conteos) => {
     confianza: debajo ** 36,
     tiradasPara95: p > q ? Math.ceil((Z_95 * sd / (p - q)) ** 2) : null
   };
+};
+
+// ── RULETA INCLINADA ──
+// Un cilindro torcido favorece un lado y castiga el contrario, como una onda.
+// Buscar esa onda completa necesita unas 3 veces menos tiradas que buscar zonas.
+export const analizarInclinacion = (conteos, cilindro) => {
+  const total = conteos.reduce((a, b) => a + b, 0);
+  const casillas = cilindro.length;
+  if (!total) return { estado: 'faltan-datos', confirmada: false };
+  let x = 0, y = 0;
+  cilindro.forEach((n, i) => {
+    x += conteos[n] * Math.cos((2 * Math.PI * i) / casillas);
+    y += conteos[n] * Math.sin((2 * Math.PI * i) / casillas);
+  });
+  const fuerza = Math.hypot(x, y);
+  const onda = (2 * fuerza ** 2) / total;
+  const amplitud = (2 * fuerza) / total;
+  const error = Math.sqrt(2 / total);
+  const centro = (Math.round((Math.atan2(y, x) / (2 * Math.PI)) * casillas) + casillas) % casillas;
+  const numeros = Array.from({ length: 9 }, (_, j) => cilindro[(centro - 4 + j + casillas) % casillas]);
+  // Cuánto sube, en promedio, la zona de 9 casillas alrededor del punto más cargado
+  let media = 0;
+  for (let j = -4; j <= 4; j++) media += Math.cos((2 * Math.PI * j) / casillas) / 9;
+  const ventaja = (a) => (36 / casillas) * (1 + a * media) - 1;
+  const sinRuido = Math.sqrt(Math.max(0, amplitud ** 2 - 4 / total)); // quita lo que pone el azar
+  const confirmada = total >= MIN_TIRADAS && onda > ONDA_CONFIRMADA;
+  return {
+    total, onda, numeros, confirmada,
+    esperada: ventaja(sinRuido),
+    piso: ventaja(Math.max(0, amplitud - 2.33 * error)),
+    estado: total < MIN_TIRADAS ? 'faltan-datos' : confirmada ? 'confirmada' : 'sin-evidencia'
+  };
+};
+
+// ── VENTAJA ESPERADA ──
+// El número que va ganando siempre parece mejor de lo que es. Aquí cada frecuencia se
+// acerca al promedio según cuánto desorden REAL (no de suerte) muestra la mesa.
+export const ventajaEsperada = (conteos, numero) => {
+  const total = conteos.reduce((a, b) => a + b, 0);
+  const casillas = conteos.length;
+  if (!total) return 36 / casillas - 1;
+  const chi = conteos.reduce((s, c) => s + (c - total / casillas) ** 2 / (total / casillas), 0);
+  const exceso = chi - (casillas - 1);
+  if (exceso <= 0) return 36 / casillas - 1;
+  const peso = Math.max(0.5, (((total - 1) * (casillas - 1)) / exceso - 1) / casillas);
+  return (36 * (conteos[numero] + peso)) / (total + peso * casillas) - 1;
 };

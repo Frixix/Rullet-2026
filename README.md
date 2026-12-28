@@ -19,7 +19,8 @@ App web para registrar tiradas de ruleta, medir la estrategia C-D-E con martinga
 
 - `docs/index.html`: la página.
 - `docs/main.js`: motor de patrones, apuestas e interfaz.
-- `docs/sesgo.js`: detector de ruleta desviada.
+- `docs/sesgo.js`: detector de ruleta desviada o inclinada y ventaja esperada.
+- `docs/decision.js`: la recomendación de la portada.
 - `docs/rueda.js`: la ruleta de la portada.
 - `docs/buscador.js`: reglas, búsqueda con examen y veredicto de las pistas.
 - `docs/calidad.js`: revisión de datos y de cambio de cilindro.
@@ -42,8 +43,11 @@ python -m http.server 8000
 
 Compara cada zona con la frecuencia que hace falta para ganar (el pleno paga 35 a 1, así que un número debe salir más de 1 de cada 36 veces). Los umbrales se calibraron con 20.000 ruletas sanas simuladas, de 1.000 a 20.000 tiradas y con revisión continua:
 
-- **Sospechosa** (z > 3,55): también le pasa a cerca de 1 de cada 10 ruletas sanas.
-- **Confirmada** (z > 4,3): le pasa a menos de 1 de cada 100.
+- **Sospechosa** (z > 3.8): también le pasa a cerca de 1 de cada 20 ruletas sanas.
+- **Confirmada** (z > 4.5): junto con la prueba de inclinación, le pasa a menos de 1 de cada 100.
+- **Inclinada:** busca una onda alrededor del cilindro. Con una inclinación del 10 % la detecta hacia las 2.800 tiradas; buscando solo zonas harían falta unas 8.000.
+- **Ventaja esperada:** descuenta la suerte del número que va adelante. En simulaciones con ruletas desviadas, lo que promete quedó a cerca de 1 punto de lo real. En una ruleta sana puede quedar hasta 2 o 3 puntos optimista.
+- **Qué hacer ahora:** solo habla de ventaja si una zona o una inclinación está confirmada. Las rachas y las etapas no cuentan como prueba.
 
 ## Cómo se evita encontrar patrones falsos
 

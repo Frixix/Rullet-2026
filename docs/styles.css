@@ -1741,3 +1741,11 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── QUÉ HACER AHORA ── */
+.decision { margin-top: 1.1rem; padding: 1rem 1.1rem; background: var(--bg-surface); border-radius: var(--radio); }
+.decision strong { display: block; font-size: 1.15rem; margin-bottom: 0.2rem; }
+.decision span { font-size: 0.95rem; line-height: 1.5; color: var(--text-secondary); }
+.decision[data-tono="ventaja"] { background: var(--realce); }
+.decision[data-tono="ventaja"] strong, .decision[data-tono="ventaja"] span { color: #160a05; }
+.decision[data-tono="prueba"] strong { color: var(--realce); }
