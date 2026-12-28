@@ -1827,3 +1827,10 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
   .ultimas { grid-template-columns: repeat(10, minmax(0, 1fr)); }
   .ultimas .ficha:nth-child(n + 11) { display: none; }
 }
+@media (max-width: 380px) {
+  .selector { gap: 0.4rem 0.7rem; }
+  .selector .ficha { width: 48px; height: 48px; font-size: 1.4rem; }
+  .selector .btn { padding-inline: 0.6rem; font-size: 0.92rem; }
+  .selector__texto strong { font-size: 1rem; }
+  .selector__texto span { font-size: 0.84rem; line-height: 1.3; }
+}
