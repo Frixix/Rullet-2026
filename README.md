@@ -4,12 +4,14 @@ App web para registrar tiradas de ruleta, medir la estrategia C-D-E con martinga
 
 ## Qué hace
 
+- **Veredicto:** la portada responde si la ruleta está descalibrada y si se puede vencer, a medida que anotas números.
 - **Mesas:** cada ruleta física guarda sus tiradas por separado. No mezcles mesas: el sesgo es de un cilindro concreto.
 - **Patrón C-D-E y martingala:** apuesta plana o escalonada de 4 o 6 niveles, en todas las señales o solo en Etapa E.
 - **Estadística:** acierto, resultado, retorno, peor caída y pérdidas seguidas, por señal y por etapa.
 - **Detector de ruleta desviada:** revisa números y zonas de 3, 5 y 9 vecinos en el orden real del cilindro.
 - **Calientes y fríos:** los 5 más y menos frecuentes, y una prueba de si seguirlos habría dado ganancia.
 - **Buscador de patrones:** prueba cientos de reglas en el 60 % de las tiradas y examina las 5 mejores en el 40 % restante.
+- **Modelos que aprenden:** regresión logística, red neuronal y algoritmo genético, examinados con tiradas que no vieron.
 - **Pistas en confirmación:** fija la meta antes de empezar y solo cuenta tiradas nuevas.
 - **Calidad de los datos:** avisa de tiradas copiadas o inventadas y de un posible cambio de cilindro.
 - **Ruleta europea o americana:** la americana incluye el 00.
@@ -20,6 +22,8 @@ App web para registrar tiradas de ruleta, medir la estrategia C-D-E con martinga
 - `docs/index.html`: la página.
 - `docs/main.js`: motor de patrones, apuestas e interfaz.
 - `docs/sesgo.js`: detector de ruleta desviada o inclinada y ventaja esperada.
+- `docs/veredicto.js`: si está descalibrada y si se puede vencer.
+- `docs/modelos.js`: los tres modelos. `modelos-trabajo.js` los corre aparte y `pantalla-modelos.js` los muestra.
 - `docs/decision.js`: la recomendación de la portada.
 - `docs/rueda.js`: la ruleta de la portada.
 - `docs/buscador.js`: reglas, búsqueda con examen y veredicto de las pistas.
@@ -37,6 +41,28 @@ Usa módulos de JavaScript, así que necesita un servidor local:
 ```bash
 cd docs
 python -m http.server 8000
+```
+
+## Cómo responde el veredicto
+
+Empieza a responder con 1.000 tiradas (antes, solo si la señal es muy fuerte) y da una respuesta firme con 6.000. Medido en ruletas simuladas de hasta 20.000 tiradas, revisadas cada 100:
+
+- **Ruleta sana:** 0,9 % salió "descalibrada" en europea y 0,5 % en americana.
+- **Inclinada 10 %:** detectada en todos los casos; 98 % antes de 6.000 tiradas.
+- **Inclinada 6 %, zona de 5 con +20 % o un número con +30 %:** antes de 6.000 tiradas se detectan 30 %, 77 % y 22 %. Por eso un "No se detecta" no descarta desviaciones pequeñas.
+- **"Posiblemente sí" se puede vencer:** exige que la desviación supere un pago de 35 a 1. Salió en 0,7 % de las europeas sanas.
+
+La ventaja esperada solo se muestra si hay una desviación confirmada.
+
+## Modelos que aprenden
+
+Aprenden con el 60 % de las tiradas y se examinan una vez en el otro 40 %. En 300 ruletas sanas de 2.000 tiradas, 1 pasó el examen por suerte. Con las tiradas de 2021 no pasó ninguno. La regresión y la red predicen color, así que no sirven para hallar una ruleta inclinada; de eso se encarga el veredicto.
+
+## Pruebas
+
+```bash
+node --test pruebas/app.test.mjs
+node pruebas/calibrar.mjs 200
 ```
 
 ## Cómo decide el detector

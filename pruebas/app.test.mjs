@@ -1,0 +1,55 @@
+// Uso: node --test pruebas/app.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CILINDRO_EUROPEO as EU, CILINDRO_AMERICANO as US } from '../docs/sesgo.js';
+import { juzgar, evidencia } from '../docs/veredicto.js';
+import { MODELOS } from '../docs/modelos.js';
+
+const azar = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+// Conteos exactos de una ruleta con la forma dada: sin azar, la prueba siempre da lo mismo
+const conteos = (cil, total, peso = () => 1) => {
+  const c = new Array(cil.length);
+  cil.forEach((n, i) => { c[n] = Math.round((total / cil.length) * peso(i)); });
+  return c;
+};
+const inclinada = (i) => 1 + 0.15 * Math.cos((2 * Math.PI * i) / 37);
+const fila = (n) => [n, 0, null, null, null, null, 0, null, 0, null, null, 0];
+const ROJOS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+
+test('sin tiradas y con pocas, no da respuesta', () => {
+  for (const total of [0, 370]) {
+    const j = juzgar({ conteos: conteos(EU, total), cilindro: EU });
+    assert.deepEqual([j.descalibrada.valor, j.vencible.valor], ['falta', 'falta']);
+  }
+});
+test('ruleta pareja: no', () => {
+  for (const cil of [EU, US]) {
+    const j = juzgar({ conteos: conteos(cil, 8000), cilindro: cil });
+    assert.deepEqual([j.descalibrada.valor, j.vencible.titulo], ['no', 'No']);
+  }
+});
+test('ruleta muy inclinada: descalibrada y posiblemente vencible', () => {
+  const j = juzgar({ conteos: conteos(EU, 8000, inclinada), cilindro: EU });
+  assert.deepEqual([j.descalibrada.valor, j.vencible.valor], ['si', 'si']);
+});
+test('datos dudosos o cambio de cilindro: no responde', () => {
+  const c = conteos(EU, 8000, inclinada);
+  assert.equal(juzgar({ conteos: c, cilindro: EU, avisos: ['copiados'] }).vencible.valor, 'falta');
+  assert.equal(juzgar({ conteos: c, cilindro: EU, cambio: true }).descalibrada.valor, 'falta');
+});
+test('la evidencia es 1 sin datos y no se desborda con muchos', () => {
+  assert.ok(Math.abs(evidencia(new Array(37).fill(0), EU) - 1) < 1e-9);
+  assert.ok(Number.isFinite(evidencia(conteos(EU, 1e6, inclinada), EU)));
+});
+test('los modelos encuentran un patrón plantado y repiten el mismo resultado', () => {
+  const r = azar(3);
+  const negros = Array.from({ length: 36 }, (_, i) => i + 1).filter((n) => !ROJOS.includes(n));
+  let rojo = true;
+  // Después de un color sale el contrario el 75 % de las veces
+  const filas = Array.from({ length: 3000 }, () => { if (r() < 0.75) rojo = !rojo; const g = rojo ? ROJOS : negros; return fila(g[Math.floor(r() * 18)]); });
+  for (const [id, , entrenar] of MODELOS) {
+    const a = entrenar(filas, EU);
+    assert.ok(a.pasa, `${id} no encontró el patrón`);
+    assert.deepEqual(entrenar(filas, EU), a);
+  }
+});

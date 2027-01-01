@@ -1,7 +1,9 @@
 import { CILINDRO_EUROPEO, CILINDRO_AMERICANO, DOBLE_CERO, MIN_TIRADAS, contarNumeros, analizarSesgo, analizarInclinacion, ventajaEsperada, confianzaEthier } from './sesgo.js';
 import { ranking, probarSeguimiento } from './calor.js';
 import { esDeCilindro, evaluarPista, describir } from './buscador.js';
-import { tiradasRepetidas, revisarCambio } from './calidad.js';
+import { tiradasRepetidas, revisarCambio, revisarCalidad } from './calidad.js';
+import { juzgar, TIRADAS_PARA_NO } from './veredicto.js';
+import { iniciarModelos } from './pantalla-modelos.js';
 import { decidir } from './decision.js';
 import { iniciarLaboratorio } from './laboratorio.js';
 import { conIcono } from './iconos.js';
@@ -1702,9 +1704,10 @@ const renderSesgo = () => {
   $('sesgoZona').textContent = m ? m.numeros.map(etiqueta).join(' · ') : '—';
   $('sesgoZonaVeces').textContent = m ? `${miles(m.veces)} veces, lo normal son ${miles(s.total * m.k / predictor.casillas)}` : 'Sin datos';
   const lider = conteos.indexOf(Math.max(...conteos));
-  $('sesgoVentaja').textContent = s.total ? conSigno(ventajaEsperada(conteos, lider)) : '—';
-  $('sesgoVentajaNota').textContent = s.total ? `Del ${etiqueta(lider)}, sin contar la suerte` : '';
   const inc = analizarInclinacion(conteos, cilindro);
+  const probada = s.estado === 'confirmado' || inc.confirmada;
+  $('sesgoVentaja').textContent = probada ? conSigno(inc.confirmada ? inc.esperada : ventajaEsperada(conteos, lider)) : '—';
+  $('sesgoVentajaNota').textContent = !probada ? 'Aparece si se confirma una desviación' : inc.confirmada ? 'De la zona inclinada' : `Del ${etiqueta(lider)}, sin contar la suerte`;
   $('sesgoInclinacion').textContent = inc.estado === 'faltan-datos' ? '—' : inc.confirmada ? 'Sí' : 'No se ve';
   $('sesgoInclinacionNota').textContent = inc.confirmada ? `Hacia ${inc.numeros.map(etiqueta).join(' · ')}` : `Desde ${miles(MIN_TIRADAS)} tiradas`;
   $('sesgoPiso').textContent = m && s.total >= MIN_TIRADAS ? conSigno(m.piso) : '—';
@@ -1758,10 +1761,22 @@ const renderPortada = () => {
   const [ok, intentos] = estadisticaApuestas(predictor.registro).etapas.E;
   $('portadaConfianza').textContent = lider === null ? '—' : e.confianza < 0.01 ? '< 1 %' : e.confianza > 0.999 ? '> 99,9 %' : pct(e.confianza);
   // Con zona confirmada importa la zona; si no, el número que va adelante
-  const esperada = inclinacion.confirmada ? inclinacion.esperada : lider === null ? null : ventajaEsperada(conteos, lider);
+  // Sin desviación confirmada no se muestra: en una ruleta sana puede salir positiva por suerte
+  const esperada = inclinacion.confirmada ? inclinacion.esperada : s.estado === 'confirmado' ? ventajaEsperada(conteos, lider) : null;
   $('portadaEsperada').textContent = esperada === null ? '—' : conSigno(esperada);
 
   const cambio = revisarCambio(predictor.registro.map((f) => f[COL.numero]), predictor.casillas);
+  const juicio = juzgar({
+    conteos, cilindro, sesgo: s, inclinacion, cambio: Boolean(cambio.cambio),
+    avisos: revisarCalidad(predictor.registro, predictor.casillas, (n) => predictor.getColor(n)).avisos
+  });
+  [['veredictoCalibre', juicio.descalibrada], ['veredictoVencer', juicio.vencible]].forEach(([id, v]) => {
+    $(id).dataset.valor = v.valor;
+    $(`${id}Titulo`).textContent = v.titulo;
+    $(`${id}Texto`).textContent = v.texto;
+  });
+  $('veredictoProgreso').style.width = `${juicio.progreso * 100}%`;
+  $('veredictoTiradas').textContent = juicio.progreso < 1 ? `${miles(juicio.total)} de ${miles(TIRADAS_PARA_NO)} tiradas para una respuesta firme` : `${miles(juicio.total)} tiradas anotadas`;
   const primera = predictor.totalTiradasContador - predictor.registro.length + 1;
   const d = decidir({
     total: s.total, sesgo: s, inclinacion, cambio: Boolean(cambio.cambio),
@@ -1836,6 +1851,7 @@ const VENTANAS = [37, 100, 200, 500];
 let pruebaCalor = { clave: null, filas: [] };
 
 let renderLaboratorio = () => {};
+let renderModelos = () => {};
 
 const renderCalor = () => {
   const numeros = predictor.registro.map((f) => f[COL.numero]);
@@ -2010,6 +2026,7 @@ const refreshUI = () => {
   renderApuestas();
   renderCalor();
   renderLaboratorio();
+  renderModelos();
   renderSelector();
   updateLastSync();
 };
@@ -2323,6 +2340,11 @@ const init = () => {
     guardar: saveState,
     avisar: logMessage,
     alCambiarPistas: renderPortada
+  });
+  renderModelos = iniciarModelos({
+    predictor,
+    cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),
+    mesa: () => mesas.activa
   });
   renderSelector = iniciarSelector({ predictor, anotar: anotarNumero, deshacer: deshacerTirada });
   iniciarRadar({ avisar: logMessage });

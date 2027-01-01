@@ -1834,3 +1834,15 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
   .selector__texto strong { font-size: 1rem; }
   .selector__texto span { font-size: 0.84rem; line-height: 1.3; }
 }
+
+/* ── VEREDICTO ── */
+.veredicto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-top: 1.1rem; }
+.veredicto > div { padding: 1rem 1.1rem; background: var(--bg-surface); border-radius: var(--radio); }
+.veredicto span { font-size: 0.9rem; color: var(--text-secondary); }
+.veredicto strong { display: block; font-size: 1.35rem; line-height: 1.2; margin: 0.25rem 0 0.4rem; }
+.veredicto p { margin: 0; font-size: 0.9rem; line-height: 1.45; color: var(--text-secondary); }
+.veredicto [data-valor="si"] strong { color: var(--realce); }
+.veredicto [data-valor="quiza"] strong { color: var(--status-warning); }
+.veredicto + .sesgo-progreso { margin-top: 0.9rem; }
+.portada__texto > .veredicto__tiradas { font-size: 0.85rem; margin-top: 0.4rem; }
+@media (max-width: 640px) { .veredicto { grid-template-columns: minmax(0, 1fr); } }

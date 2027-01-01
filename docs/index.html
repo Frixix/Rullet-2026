@@ -29,6 +29,12 @@
           <div class="portada__texto">
             <h2 id="portadaTitulo" aria-live="polite"></h2>
             <p id="portadaTexto"></p>
+            <div class="veredicto" aria-live="polite">
+              <div id="veredictoCalibre"><span>¿Está descalibrada?</span><strong id="veredictoCalibreTitulo"></strong><p id="veredictoCalibreTexto"></p></div>
+              <div id="veredictoVencer"><span>¿Se puede vencer?</span><strong id="veredictoVencerTitulo"></strong><p id="veredictoVencerTexto"></p></div>
+            </div>
+            <div class="sesgo-progreso"><div id="veredictoProgreso"></div></div>
+            <p class="veredicto__tiradas" id="veredictoTiradas"></p>
             <div class="decision" id="decision" aria-live="polite"><strong id="decisionTitulo"></strong><span id="decisionTexto"></span></div>
             <div class="trio">
               <div><strong id="portadaConfianza">—</strong><span>Confianza</span></div>
@@ -401,6 +407,19 @@
 
           <h3>Calidad de los datos</h3>
           <ul class="calidad" id="calidad"></ul>
+        </section>
+
+        <!-- MODELOS -->
+        <section class="panel panel--lab">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Laboratorio</p>
+              <h2>Modelos que aprenden</h2>
+            </div>
+            <button type="button" class="btn primary" id="modelosBtn" disabled>Entrenar modelos</button>
+          </header>
+          <p class="panel__description" id="modelosTexto" aria-live="polite"></p>
+          <ol class="lista-lab" id="modelos"></ol>
         </section>
 
         <!-- CALIENTES Y FRÍOS -->
