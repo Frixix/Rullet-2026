@@ -52,7 +52,17 @@ Empieza a responder con 1.000 tiradas (antes, solo si la señal es muy fuerte) y
 - **Inclinada 6 %, zona de 5 con +20 % o un número con +30 %:** antes de 6.000 tiradas se detectan 30 %, 77 % y 22 %. Por eso un "No se detecta" no descarta desviaciones pequeñas.
 - **"Posiblemente sí" se puede vencer:** exige que la desviación supere un pago de 35 a 1. Salió en 0,7 % de las europeas sanas.
 
+- **"Quizá":** es un aviso temprano. En ruletas sanas salió alguna vez en 8 de cada 100. Con una inclinación de 6 % aparece a las 4.900 tiradas (mediana) y la confirmación a las 7.500.
+
 La ventaja esperada solo se muestra si hay una desviación confirmada.
+
+## De dónde sacar tiradas
+
+- **Mesas físicas, tirada por tirada:** [Casino Hohensyburg](https://permanenzen.merkur-spielbanken.nrw/default.aspx?casino=13) y [Spielbank Wiesbaden](https://www.spielbank-wiesbaden.de/) publican sus números por mesa y fecha. Hohensyburg pide permiso escrito para reproducirlos: sirven para uso propio, no para subirlos a este repositorio.
+- **Archivos viejos para practicar:** [paroli.de](https://www.paroli.de/dl1.htm) (Hamburgo 1999 y Dortmund 1998, .zip).
+- **En vivo, solo conteos:** LiveCasinoData.com, que ya usa el radar (CC BY 4.0).
+
+Cada mesa física va en su propia mesa de la app. No mezcles varias, ni uses datos generados por computador para buscar desviaciones.
 
 ## Modelos que aprenden
 

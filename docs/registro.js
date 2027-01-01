@@ -119,3 +119,31 @@ export const leerCSV = (texto) => {
   const primera = completo ? Number(celdas(lineas[1] ?? '')[pos('tirada')]) || 1 : 1;
   return filas.length ? { filas, completo, primera, descartadas, americana } : null;
 };
+
+// Saca los números de un texto pegado o de un .txt
+export const leerNumeros = (text) => {
+  if (!text || typeof text !== 'string') return [];
+  let clean = text.replace(/\/\*[\s\S]*?\*\//g, ' ');
+  clean = clean
+    .split(/\r?\n/)
+    .map((line) => {
+      const idx = line.search(/(\/\/|#)/);
+      return idx !== -1 ? line.slice(0, idx) : line;
+    })
+    .join('\n');
+  // Fechas, horas y encabezados de archivos de casinos ("Tisch: Tisch 7", "Version: 1.01") no son tiradas
+  clean = clean
+    .replace(/\b(\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}(:\d{2})?)\b/g, ' ')
+    .replace(/\b(tisch|mesa|table|version|versión)\b[\s:]*\d+(\.\d+)?/gi, ' ');
+  clean = clean.replace(/(?<=\d)\s*-\s*(?=\d)/g, ' ');
+
+  const bracketMatches = [...clean.matchAll(/\[([\s\S]*?)\]/g)]
+    .map((m) => m[1])
+    .join(' ');
+  const targetText = bracketMatches.trim().length > 0 ? bracketMatches : clean;
+  const tokens = targetText.match(/-?\b\d+\b/g) || [];
+
+  return tokens
+    .filter((v) => v === '00' || (Number(v) >= 0 && Number(v) <= 36))
+    .map((v) => (v === '00' ? 37 : Number(v)));
+};

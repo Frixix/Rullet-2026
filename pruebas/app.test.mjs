@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CILINDRO_EUROPEO as EU, CILINDRO_AMERICANO as US } from '../docs/sesgo.js';
 import { juzgar, evidencia } from '../docs/veredicto.js';
+import { leerNumeros } from '../docs/registro.js';
 import { MODELOS } from '../docs/modelos.js';
 
 const azar = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -32,6 +33,12 @@ test('ruleta muy inclinada: descalibrada y posiblemente vencible', () => {
   const j = juzgar({ conteos: conteos(EU, 8000, inclinada), cilindro: EU });
   assert.deepEqual([j.descalibrada.valor, j.vencible.valor], ['si', 'si']);
 });
+test('inclinación leve: avisa "Quizá" antes de confirmarla', () => {
+  // Onda de 14: por encima del aviso (12) y por debajo de la confirmación (16,6)
+  const a = Math.sqrt((2 * 14) / 5000);
+  const j = juzgar({ conteos: conteos(EU, 5000, (i) => 1 + a * Math.cos((2 * Math.PI * i) / 37)), cilindro: EU });
+  assert.deepEqual([j.descalibrada.valor, j.vencible.valor], ['quiza', 'quiza']);
+});
 test('datos dudosos o cambio de cilindro: no responde', () => {
   const c = conteos(EU, 8000, inclinada);
   assert.equal(juzgar({ conteos: c, cilindro: EU, avisos: ['copiados'] }).vencible.valor, 'falta');
@@ -52,4 +59,9 @@ test('los modelos encuentran un patrón plantado y repiten el mismo resultado', 
     assert.ok(a.pasa, `${id} no encontró el patrón`);
     assert.deepEqual(entrenar(filas, EU), a);
   }
+});
+test('lee números pegados y no confunde fechas, horas ni mesas con tiradas', () => {
+  assert.deepEqual(leerNumeros('[0, 36, 4]'), [0, 36, 4]);
+  assert.deepEqual(leerNumeros('36\n00\n5 - 12'), [36, 37, 5, 12]);
+  assert.deepEqual(leerNumeros('Tisch: Tisch 7 (franz. Roulette)\nDatum: 06.05.2020\nVersion: 1.01\n*** Gewinnzahlen ***\n20:15 17\n2026-01-17 32'), [17, 32]);
 });

@@ -10,7 +10,7 @@ import { conIcono } from './iconos.js';
 import { iniciarSelector } from './selector.js';
 import { iniciarRadar, iniciarSueno } from './pantalla-radar.js';
 import { dibujarRueda } from './rueda.js';
-import { COL, NOMBRE_SENAL, estadisticaApuestas, crearCSV, leerCSV, etiqueta } from './registro.js';
+import { COL, NOMBRE_SENAL, estadisticaApuestas, crearCSV, leerCSV, leerNumeros, etiqueta } from './registro.js';
 
 const STORAGE_KEY = 'ruletaPredictorState';
 const MAX_DESHACER = 20; // tiradas seguidas que se pueden corregir
@@ -2171,29 +2171,6 @@ const setupDragAndDrop = () => {
   });
 };
 
-const parseNumbersFromText = (text) => {
-  if (!text || typeof text !== 'string') return [];
-  let clean = text.replace(/\/\*[\s\S]*?\*\//g, ' ');
-  clean = clean
-    .split(/\r?\n/)
-    .map((line) => {
-      const idx = line.search(/(\/\/|#)/);
-      return idx !== -1 ? line.slice(0, idx) : line;
-    })
-    .join('\n');
-  clean = clean.replace(/(?<=\d)\s*-\s*(?=\d)/g, ' ');
-
-  const bracketMatches = [...clean.matchAll(/\[([\s\S]*?)\]/g)]
-    .map((m) => m[1])
-    .join(' ');
-  const targetText = bracketMatches.trim().length > 0 ? bracketMatches : clean;
-  const tokens = targetText.match(/-?\b\d+\b/g) || [];
-
-  return tokens
-    .filter((v) => v === '00' || (Number(v) >= 0 && Number(v) <= 36))
-    .map((v) => (v === '00' ? DOBLE_CERO : Number(v)));
-};
-
 // Si aparece un 00, la mesa es americana
 const ajustarRuleta = (numeros) => {
   if (!predictor.americana && numeros.includes(DOBLE_CERO)) {
@@ -2215,7 +2192,7 @@ const handleSimulationUpload = (event) => {
 
   reader.onload = (e) => {
     const raw = e.target.result;
-    const numeros = parseNumbersFromText(raw);
+    const numeros = leerNumeros(raw);
 
     if (!numeros.length) {
       logMessage('No se encontraron números válidos entre 0 y 36 en el archivo.', 'error');
@@ -2266,7 +2243,7 @@ const handleQuickArraySubmit = () => {
     return;
   }
 
-  const numeros = parseNumbersFromText(raw);
+  const numeros = leerNumeros(raw);
   if (!numeros.length) {
     alert('No se encontraron números válidos entre 0 y 36 en el texto ingresado.');
     return;

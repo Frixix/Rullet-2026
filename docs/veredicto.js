@@ -11,6 +11,9 @@ import { etiqueta } from './registro.js';
 export const TIRADAS_PARA_NO = 6000;
 const EVIDENCIA_SI = 100; // como mucho 1 falsa alarma por cada 100 ruletas sanas
 const EVIDENCIA_QUIZA = 20;
+// Aviso temprano de inclinación. Con él, 8 de cada 100 ruletas sanas dicen "Quizá" alguna
+// vez (antes 6), pero una inclinada 6 % avisa a las 4.900 tiradas y no a las 6.400.
+const ONDA_QUIZA = 12;
 
 // ── PRUEBA SECUENCIAL ──
 // Compara la ruleta pareja con muchas ruletas desviadas posibles (inclinadas o con una
@@ -80,8 +83,10 @@ export const juzgar = ({ conteos, cilindro, cambio = false, avisos = [],
         : r('quiza', 'No está probado', 'Está desviada, pero todavía no se demuestra que alcance para ganarle a la casa.')
     );
   }
-  if (sesgo.estado === 'sospecha' || e >= EVIDENCIA_QUIZA) {
-    return armar(r('quiza', 'Quizá', 'Va más cargada de lo normal, pero todavía puede ser suerte. Sigue anotando.'),
+  const ladeada = total >= MIN_TIRADAS && inclinacion.onda > ONDA_QUIZA;
+  if (ladeada || sesgo.estado === 'sospecha' || e >= EVIDENCIA_QUIZA) {
+    const hacia = ladeada ? inclinacion.numeros : sesgo.mejor.numeros;
+    return armar(r('quiza', 'Quizá', `Va más cargada hacia ${lista(hacia)}. Puede ser suerte: le pasa a cerca de 8 de cada 100 ruletas sanas. Sigue anotando.`),
       r('quiza', 'No está probado', 'No apuestes por esta señal: falta confirmarla.'));
   }
   if (total < MIN_TIRADAS) {
