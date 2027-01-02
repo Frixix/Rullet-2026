@@ -1856,3 +1856,23 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
 #asistente .tabla-calor th:first-child { width: 46%; }
 #asistente .tabla-calor th, #asistente .tabla-calor td { white-space: normal; padding-inline: 0.3rem; }
 #asistente .cil-marco { margin-top: 0.8rem; }
+
+/* ── SEÑALES, BITÁCORA Y CLASIFICACIÓN ── */
+.senal-corta { color: var(--status-warning); }
+#senales[data-nivel="indicio"] h2, #senales [data-nivel="indicio"] td:last-child { color: var(--status-warning); }
+#senales[data-nivel="senal"] h2, #senales [data-nivel="senal"] td:last-child { color: var(--realce); font-weight: 700; }
+.tabla-calor.tabla-angosta { min-width: 0; width: 100%; table-layout: fixed; }
+.tabla-angosta th:first-child { width: 40%; text-align: left; }
+.tabla-angosta th, .tabla-angosta td { white-space: normal; overflow-wrap: anywhere; padding-inline: 0.3rem; }
+#senales h3, #bitacora h3 { margin: 1.4rem 0 0.5rem; }
+.novedades { list-style: none; margin: 0; padding: 0; }
+.novedades li { padding: 0.8rem 0; border-top: 1px solid var(--border-subtle); line-height: 1.5; }
+.novedades span { display: block; font-size: 0.82rem; color: var(--text-secondary); }
+.novedades p { margin: 0.25rem 0 0; color: var(--text-secondary); max-width: 70ch; }
+#bitacoraForm input, #bitacoraForm textarea { width: 100%; min-height: 44px; padding: 0.6rem 0.75rem; font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radio); }
+#bitacoraForm input[type="date"] { color-scheme: dark; }
+#bitacoraForm .bitacora__ancho { flex-basis: 100%; }
+.bitacora__nota { white-space: pre-line; overflow-wrap: anywhere; }
+.bitacora__botones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.solo-lector { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.bitacora__botones label:focus-within { outline: 2px solid var(--realce); outline-offset: 2px; }

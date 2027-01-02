@@ -1,0 +1,24 @@
+{
+  "entradas": [
+    {
+      "fecha": "2027-01-01",
+      "titulo": "Ya son 46 ruletas y 1,37 millones de tiradas",
+      "texto": "Junté las tiradas del Radar, las de Auto Roulette, 27 mesas de Pragmatic y 11 mesas nuevas de roulette.tools con 10.000 tiradas cada una. Ninguna sale desviada. Casi todas las primeras de la lista están ahí porque tienen pocas tiradas, no porque se les vea algo."
+    },
+    {
+      "fecha": "2027-01-01",
+      "titulo": "Roulette Macao no pasó la prueba",
+      "texto": "En octubre, la zona 0 · 32 · 15 · 19 · 4 · 21 · 2 · 25 · 17 salió 443 veces en 1.592 tiradas, cuando lo normal eran 387. Dejé la zona anotada antes de mirar datos nuevos. En 10.000 tiradas posteriores salió 2.422 veces y lo normal son 2.432. Era suerte."
+    },
+    {
+      "fecha": "2027-01-01",
+      "titulo": "Un indicio en tus tiradas de 2021",
+      "texto": "La 3.ª columna salió 620 veces en 1.749 tiradas y lo normal son 552. Es un indicio, no una señal: a cerca de 1 de cada 8 ruletas sanas le pasa. Si vuelves a esa misma ruleta, anota tiradas nuevas y mira si se repite."
+    },
+    {
+      "fecha": "2027-01-01",
+      "titulo": "Dónde se pierde menos",
+      "texto": "La ruleta francesa con La Partage cobra 1,35 % en las apuestas de color, par o mitades. Las demás europeas cobran 2,7 % y la americana 5,3 %. Mientras no haya una ruleta desviada, esta es la única diferencia que cuenta."
+    }
+  ]
+}

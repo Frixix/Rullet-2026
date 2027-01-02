@@ -43,6 +43,7 @@
             </div>
             <a class="btn primary btn--large portada__accion" href="#sequenceInput">Anotar tirada</a>
             <a class="btn ghost portada__accion portada__radar" href="#radar">Radar de ruletas en vivo</a>
+            <a class="btn ghost portada__accion portada__radar" href="#bitacora">Bitácora</a>
             <details class="ajustes">
               <summary>Mesa y configuración</summary>
               <div class="ajustes__fila">
@@ -113,6 +114,7 @@
                 <button type="button" class="btn ghost" id="deshacerBtn" disabled><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5L4.5 9l4 4M4.5 9h9a5.5 5.5 0 0 1 0 11H9" /></svg>Deshacer</button>
               </div>
               <p class="asistente-corto" id="asistenteCorto" aria-live="polite"></p>
+              <p class="asistente-corto senal-corta" id="senalCorta" aria-live="polite"></p>
               <div class="roulette-pad" id="roulettePad" role="group" aria-label="Número que salió"></div>
               <ol class="ultimas" id="selectorUltimas" aria-label="Últimas tiradas, de la más nueva a la más vieja"></ol>
               <label class="confirmar"><input type="checkbox" id="confirmarToque" /> Pedir confirmación antes de anotar</label>
@@ -155,7 +157,7 @@
             <header class="panel__header">
               <div>
                 <p class="eyebrow">Registro Cuantitativo</p>
-                <h2>Bitácora de Eventos</h2>
+                <h2>Eventos</h2>
               </div>
             </header>
             <div id="logList" class="log-list">
@@ -320,6 +322,79 @@
             </table>
           </div>
           <p class="cil-titulo" id="asistenteDatos"></p>
+        </section>
+
+        <!-- SEÑALES Y NOVEDADES -->
+        <section class="panel panel--lab" id="senales" data-nivel="nada">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Señales de esta mesa</p>
+              <h2 id="senalesTitulo" aria-live="polite"></h2>
+            </div>
+          </header>
+          <p class="panel__description" id="senalesTexto"></p>
+          <div class="cil-marco">
+            <table class="tabla-calor tabla-angosta">
+              <thead><tr><th>Apuesta</th><th>Salió / normal</th><th>Habría dejado</th><th>Estado</th></tr></thead>
+              <tbody id="senalesLista"></tbody>
+            </table>
+          </div>
+          <h3>Novedades</h3>
+          <p class="panel__description" id="novedadesVacia">Aquí aparece cada cambio: una señal nueva, otra que se apaga o un nuevo veredicto.</p>
+          <ul class="novedades" id="novedadesLista"></ul>
+        </section>
+
+        <!-- BITÁCORA -->
+        <section class="panel panel--lab" id="bitacora">
+          <header class="panel__header"><h2>Bitácora</h2></header>
+          <h3>Lo tuyo</h3>
+          <p class="panel__description" id="bitacoraResumen"></p>
+          <form class="pista-form" id="bitacoraForm">
+            <label>Fecha <input type="date" id="bitacoraFecha" required /></label>
+            <label>Ruleta <input type="text" id="bitacoraRuleta" maxlength="80" /></label>
+            <label>Tiradas que jugaste <input type="text" inputmode="numeric" id="bitacoraTiradas" /></label>
+            <label>Total apostado <input type="text" inputmode="numeric" id="bitacoraApostado" /></label>
+            <label>¿Ganaste o perdiste? <select id="bitacoraSigno"><option value="gane">Gané</option><option value="perdi">Perdí</option></select></label>
+            <label>¿Cuánto? <input type="text" inputmode="numeric" id="bitacoraResultado" /></label>
+            <label class="bitacora__ancho">Qué viste o qué probaste <textarea id="bitacoraNota" rows="3" maxlength="2000"></textarea></label>
+            <button type="submit" class="btn primary">Guardar nota</button>
+          </form>
+          <p class="panel__description" id="bitacoraAviso" role="status"></p>
+          <ul class="lista-lab" id="bitacoraMia"></ul>
+          <div class="bitacora__botones">
+            <button type="button" class="btn ghost" id="bitacoraCopiar">Copiar para Claude</button>
+            <button type="button" class="btn ghost" id="bitacoraDescargar">Descargar copia</button>
+            <label class="btn ghost">Cargar copia<input type="file" id="bitacoraCargar" accept=".json,application/json" class="solo-lector" /></label>
+          </div>
+          <p class="cil-titulo">Tus notas se guardan solo en este navegador. Si borras sus datos, se pierden: descarga una copia.</p>
+          <h3>Lo que escribe Claude</h3>
+          <ul class="novedades" id="bitacoraClaude"></ul>
+        </section>
+
+        <!-- CLASIFICACIÓN -->
+        <section class="panel panel--lab" id="clasificacion">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Ruletas por prioridad</p>
+              <h2 id="clasificacionTitulo"></h2>
+            </div>
+          </header>
+          <p class="panel__description" id="clasificacionTexto"></p>
+          <div class="cil-marco">
+            <table class="tabla-calor tabla-angosta">
+              <thead><tr><th>Ruleta</th><th>Tiradas</th><th>Posible desviada</th></tr></thead>
+              <tbody id="clasificacionLista"></tbody>
+            </table>
+          </div>
+          <details class="ajustes">
+            <summary id="clasificacionRestoTitulo"></summary>
+            <div class="cil-marco">
+              <table class="tabla-calor tabla-angosta">
+                <thead><tr><th>Ruleta</th><th>Tiradas</th><th>Posible desviada</th></tr></thead>
+                <tbody id="clasificacionResto"></tbody>
+              </table>
+            </div>
+          </details>
         </section>
 
         <!-- DETECTOR DE RULETA DESVIADA -->

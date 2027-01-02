@@ -39,7 +39,14 @@ const alternativas = (casillas) => {
 };
 
 // Qué tan bien explica los datos cada ruleta desviada posible, frente a una sana
+// La pantalla la pide varias veces por tirada con los mismos conteos: se guarda la última
+let ultima = { clave: '', valor: null };
 export const explicaciones = (conteos, cilindro) => {
+  const clave = conteos.join();
+  if (ultima.clave !== clave) ultima = { clave, valor: explicar(conteos, cilindro) };
+  return ultima.valor;
+};
+const explicar = (conteos, cilindro) => {
   const { ondas, zonas } = alternativas(cilindro.length);
   const enOrden = cilindro.map((n) => conteos[n]);
   const medir = (grupo) => grupo.map((g) => g.reduce((s, l, i) => s + l * enOrden[i], 0) - Math.log(2 * grupo.length));

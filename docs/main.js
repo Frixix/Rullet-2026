@@ -5,6 +5,8 @@ import { tiradasRepetidas, revisarCambio, revisarCalidad } from './calidad.js';
 import { juzgar, TIRADAS_PARA_NO } from './veredicto.js';
 import { iniciarModelos } from './pantalla-modelos.js';
 import { iniciarAsistente } from './pantalla-asistente.js';
+import { iniciarSenales } from './pantalla-senales.js';
+import { iniciarBitacora, iniciarClasificacion } from './pantalla-bitacora.js';
 import { decidir } from './decision.js';
 import { iniciarLaboratorio } from './laboratorio.js';
 import { conIcono } from './iconos.js';
@@ -1854,6 +1856,8 @@ let pruebaCalor = { clave: null, filas: [] };
 let renderLaboratorio = () => {};
 let renderModelos = () => {};
 let renderAsistente = () => {};
+let renderSenales = () => {};
+let estadoSenales = null;
 
 const renderCalor = () => {
   const numeros = predictor.registro.map((f) => f[COL.numero]);
@@ -2030,6 +2034,7 @@ const refreshUI = () => {
   renderLaboratorio();
   renderModelos();
   renderAsistente();
+  estadoSenales = renderSenales();
   renderSelector();
   updateLastSync();
 };
@@ -2326,6 +2331,16 @@ const init = () => {
     cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),
     mesa: () => mesas.activa
   });
+  renderSenales = iniciarSenales({
+    predictor,
+    cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),
+    mesa: () => mesas.activa
+  });
+  iniciarBitacora({
+    nombreMesa: () => mesas.lista.find((m) => m.id === mesas.activa)?.nombre ?? '',
+    estadoMesa: () => estadoSenales
+  });
+  iniciarClasificacion();
   renderModelos = iniciarModelos({
     predictor,
     cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),

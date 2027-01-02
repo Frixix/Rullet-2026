@@ -37,6 +37,8 @@ const DOBLES = [
   ...['1.ª columna', '2.ª columna', '3.ª columna'].map((t, i) => [`columna${i}`, t, vale((n) => (n - 1) % 3 === i)])
 ];
 
+export const APUESTAS = [...SENCILLAS.map((a) => [...a, 'sencilla']), ...DOBLES.map((a) => [...a, 'doble'])];
+
 // Cada apuesta: probabilidad de ganar y cuánto deja por peso apostado, en promedio
 export const opciones = (conteos, cilindro, { pago = 35, laPartage = false } = {}) => {
   const p = probabilidades(conteos, cilindro);

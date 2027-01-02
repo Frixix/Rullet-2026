@@ -5,6 +5,9 @@ import { CILINDRO_EUROPEO as EU, CILINDRO_AMERICANO as US } from '../docs/sesgo.
 import { juzgar, evidencia } from '../docs/veredicto.js';
 import { leerNumeros } from '../docs/registro.js';
 import { opciones, probabilidades } from '../docs/asistente.js';
+import { senales } from '../docs/senales.js';
+import { novedades } from '../docs/pantalla-senales.js';
+import { crearNota, agregarNota, resumen, textoDeCopia, unirCopia } from '../docs/almacen-bitacora.js';
 import { MODELOS } from '../docs/modelos.js';
 
 const azar = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -81,4 +84,27 @@ test('asistente: en una ruleta inclinada recomienda la zona cargada', () => {
   assert.ok(mejor.retorno > 0.05);
   assert.ok(mejor.id === 'numero' || mejor.nombre.includes(' 0 '));
   assert.ok(opciones(conteos(EU, 8000, inclinada), EU, { pago: 29 }).lista.find((o) => o.id === 'zona').retorno < 0);
+});
+
+test('señales: pareja normal, cargada avisa, pocas tiradas callan', () => {
+  assert.equal(senales(conteos(EU, 6000)).lista[0].nivel, 'nada');
+  const cargada = conteos(EU, 6000); cargada[17] = 260;
+  assert.deepEqual([senales(cargada).lista[0].id, senales(cargada).lista[0].nivel], ['n17', 'senal']);
+  const pocas = new Array(37).fill(0); pocas[5] = 30;
+  assert.ok(senales(pocas).lista.every((a) => a.nivel === 'nada'));
+  assert.equal(senales(new Array(38).fill(0)).lista.length, 50);
+});
+test('novedades: avisa al subir y al cambiar el veredicto, y calla al deshacer', () => {
+  const a = { id: 'n17', nombre: 'Número 17', nivel: 'indicio', veces: 30, normal: 15 };
+  const antes = { total: 499, niveles: {}, veredicto: 'No' };
+  assert.equal(novedades(antes, { total: 500, lista: [a], veredicto: 'Quizá' }).nuevas.length, 3);
+  assert.deepEqual(novedades(antes, { total: 498, lista: [a], veredicto: 'Quizá' }).nuevas, []);
+});
+test('bitácora: resumen, orden y copias sin repetir', () => {
+  const n = (fecha, resultado) => crearNota({ fecha, ruleta: 'x', apostado: 37000, resultado, nota: '' });
+  const notas = agregarNota(agregarNota([], n('2027-01-01', -5000)), n('2027-01-03', 2000));
+  assert.deepEqual([notas[0].fecha, resumen(notas).resultado, Math.round(resumen(notas).esperado)], ['2027-01-03', -3000, -2000]);
+  assert.equal(unirCopia(notas, textoDeCopia(notas)).nuevas, 0);
+  assert.equal(unirCopia([], textoDeCopia(notas)).nuevas, 2);
+  assert.throws(() => unirCopia([], '{"app":"otra"}'));
 });

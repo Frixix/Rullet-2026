@@ -70,6 +70,13 @@ Dice la mejor posibilidad para la próxima tirada: color, par, mitades, docenas,
 
 Probado con 479.731 tiradas reales de Auto Roulette: la apuesta sencilla que eligió acertó 48,63 % (por azar, 48,65 %) y nunca dijo que hubiera ventaja. En ruletas simuladas de 6.000 tiradas inclinadas 10 %, halló ventaja en el 97,5 %; en sanas, la sugirió por error alguna vez en el 6,8 %.
 
+## Señales, novedades y bitácora
+
+- **Señales** (`senales.js`): vigila color, par, mitades, docenas, columnas y cada número. En 600 ruletas sanas simuladas de 6.000 tiradas, el 10 % dio «Indicio» alguna vez y el 1 % «Señal» (14 % y 2 % en la americana). Un número que sale 50 % más de lo normal da señal hacia las 2.800 tiradas.
+- **Novedades**: anota cada cambio de señal o de veredicto en la mesa.
+- **Bitácora**: tus notas quedan en tu navegador y se pueden descargar o copiar. Las de Claude están en `docs/datos/bitacora.json`.
+- **Ruletas por prioridad** (`docs/datos/clasificacion.json`): resultados de 46 ruletas. Los conteos originales no se publican aquí. Fuentes: LiveCasinoData.com (CC BY 4.0), roulette.tools y un archivo de mesas Pragmatic.
+
 ## Modelos que aprenden
 
 Aprenden con el 60 % de las tiradas y se examinan una vez en el otro 40 %. En 300 ruletas sanas de 2.000 tiradas, 1 pasó el examen por suerte. Con las tiradas de 2021 no pasó ninguno. La regresión y la red predicen color, así que no sirven para hallar una ruleta inclinada; de eso se encarga el veredicto.
