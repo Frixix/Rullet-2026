@@ -11,7 +11,7 @@ const hora = (n) => String(n).padStart(6, '0').replace(/(..)(..)(..)/, '$1:$2:$3
 export const leerCarpeta = (carpeta) => fs.readdirSync(carpeta).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()
   .flatMap((f) => {
     const { rows } = JSON.parse(fs.readFileSync(path.join(carpeta, f), 'utf8'));
-    return rows.map(([h, numero, estado], i) => ({ dia: f.slice(0, 10), orden: i + 1, hora: hora(h), numero, estado }))
+    return rows.map(([h, numero, estado], i) => ({ sesion: Number(f.slice(0, 10).replaceAll('-', '')), dia: f.slice(0, 10), orden: i + 1, hora: hora(h), numero, estado }))
       .filter((t) => t.estado === 0 && Number.isInteger(t.numero) && t.numero >= 0 && t.numero <= 37)
       .map(({ estado, ...t }) => t);
   });
@@ -33,7 +33,7 @@ const principal = async () => {
   const [ruleta] = await (await pedir(`ruletas?clave=eq.${encodeURIComponent(clave)}&select=id`)).json();
   if (!ruleta) throw new Error(`No existe la ruleta "${clave}"`);
   for (let i = 0; i < tiradas.length; i += LOTE) {
-    await pedir('tiradas?on_conflict=ruleta_id,dia,orden', {
+    await pedir('tiradas?on_conflict=ruleta_id,sesion,orden', {
       method: 'POST',
       headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
       body: JSON.stringify(tiradas.slice(i, i + LOTE).map((t) => ({ ruleta_id: ruleta.id, ...t })))
