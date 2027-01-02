@@ -123,7 +123,7 @@ with ultima as (
     2 * fuerza ^ 2 / total as chi, sin(9 * pi() / casillas) / (9 * sin(pi() / casillas)) as media
   from onda
 )
-select r.clave, r.nombre, r.modalidad, r.tipo, m.total as tiradas, r.paga, r.paga is not null as pago_comprobado,
+select r.clave, r.nombre, r.modalidad, r.tipo, m.total as tiradas, r.paga, r.paga is not null as pago_comprobado, r.la_partage,
   round((100 * m.inclinacion)::numeric, 1) as inclinacion_pct,
   case when m.total < 1000 then 'faltan datos' when m.chi > 16.6 then 'inclinada'
     when m.chi > 12 then 'quizá' else 'no se detecta' end as estado,
