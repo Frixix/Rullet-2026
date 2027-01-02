@@ -344,6 +344,32 @@
           <ul class="novedades" id="novedadesLista"></ul>
         </section>
 
+        <!-- PATRÓN MODULAR -->
+        <section class="panel panel--lab" id="modular">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Patrón de color modular, para probar en papel</p>
+              <h2 id="modularTitulo" aria-live="polite"></h2>
+            </div>
+          </header>
+          <p class="panel__description" id="modularTexto"></p>
+          <div class="pista-form">
+            <label>Cuál sigues <select id="modularModo"><option value="mio">Tu patrón fijo</option><option value="ajustable">El que se ajusta</option></select></label>
+            <label>Doblar como mucho <select id="modularNiveles">
+              <option value="1">Nunca (apuesta fija)</option><option value="2">1 vez</option><option value="3">2 veces</option>
+              <option value="4">3 veces</option><option value="7">6 veces (7 apuestas)</option><option value="11">10 veces (11 apuestas)</option>
+            </select></label>
+          </div>
+          <p class="panel__description" id="modularRiesgo"></p>
+          <div class="cil-marco">
+            <table class="tabla-calor tabla-angosta">
+              <thead><tr><th>En esta mesa</th><th>Aciertos</th><th>Peor racha</th><th>Resultado</th></tr></thead>
+              <tbody id="modularLista"></tbody>
+            </table>
+          </div>
+          <p class="cil-titulo">El resultado se cuenta en apuestas base. En 472.886 tiradas de Auto Roulette, los dos acertaron 48,6 %: lo mismo que apostar al azar.</p>
+        </section>
+
         <!-- PLAN DE APUESTA -->
         <section class="panel panel--lab" id="plan">
           <header class="panel__header">

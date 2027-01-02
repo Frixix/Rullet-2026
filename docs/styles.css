@@ -1851,7 +1851,7 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
 .asistente-corto { margin: 0; padding: 0.7rem 0.9rem; background: var(--bg-surface); font-size: 0.95rem; line-height: 1.4; }
 .asistente-corto:empty { display: none; }
 #asistente .tabla-calor th[scope="row"] { white-space: normal; text-align: left; }
-#asistente .elegida th, #asistente .elegida td, #plan .elegida th, #plan .elegida td { color: var(--realce); font-weight: 700; }
+#asistente .elegida th, #asistente .elegida td, #plan .elegida th, #plan .elegida td, #modular .elegida th, #modular .elegida td { color: var(--realce); font-weight: 700; }
 #asistente .tabla-calor { min-width: 0; width: 100%; table-layout: fixed; }
 #asistente .tabla-calor th:first-child { width: 46%; }
 #asistente .tabla-calor th, #asistente .tabla-calor td { white-space: normal; padding-inline: 0.3rem; }

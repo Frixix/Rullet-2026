@@ -82,6 +82,10 @@ Probado con 479.731 tiradas guardadas de Auto Roulette (6.845 estaban repetidas 
 - **Patrones**: 43.056 combinaciones buscadas en el 60 % de 472.886 tiradas y comprobadas en el resto. Las 100 mejores pasaron de +5,5 % a −2,3 %. Ninguna sirve para apostar.
 - **Plan** (`plan.js`): probabilidad de llegar a una meta con apuesta fija o con lo justo para llegar, en francesa con La Partage, europea y americana.
 
+## Patrón modular
+
+`modular.js` compara el patrón C-D-E con una versión que aprende qué color sigue a cada número. Los dos doblan hasta un tope. En 472.886 tiradas acertaron 48,57 % y 48,58 %; por azar es 48,65 %. `patron.js` tiene las ternas.
+
 ## Modelos que aprenden
 
 Aprenden con el 60 % de las tiradas y se examinan una vez en el otro 40 %. En 300 ruletas sanas de 2.000 tiradas, 1 pasó el examen por suerte. Con las tiradas de 2021 no pasó ninguno. La regresión y la red predicen color, así que no sirven para hallar una ruleta inclinada; de eso se encarga el veredicto.

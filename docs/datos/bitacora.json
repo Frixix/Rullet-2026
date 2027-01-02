@@ -2,6 +2,11 @@
   "entradas": [
     {
       "fecha": "2027-01-01",
+      "titulo": "Tu patrón de color, medido",
+      "texto": "En 472.886 tiradas de Auto Roulette dio 91.476 apuestas y acertó 48,57 %; por azar es 48,65 %. La peor racha fue de 16 fallos seguidos. La versión que se ajusta sola acertó 48,58 %. Doblar hasta 7 veces gana más sesiones, pero una racha de 7 cuesta 127 apuestas base."
+    },
+    {
+      "fecha": "2027-01-01",
       "titulo": "Busqué patrones en 472.886 tiradas: ninguno sirvió",
       "texto": "Probé 43.056 combinaciones en Auto Roulette: color, par, mitades, docenas, columnas, rachas, retrasos, hora y día. Las 100 mejores ganaban 5,5 % en la parte donde las busqué. En tiradas que no habían visto perdieron 2,3 %, casi lo mismo que apostar al azar."
     },

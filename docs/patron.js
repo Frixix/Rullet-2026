@@ -1,0 +1,43 @@
+// ─────────────────────────────────────────────
+// MAPA DE SECUENCIA C — D — E (PATRÓN DE COLORES)
+// Define las 3 etapas encadenadas para cada número
+// ─────────────────────────────────────────────
+export const PATRON_COLORES = {
+  0: ['verde', 'verde', 'verde'],
+  1: ['rojo', 'rojo', 'negro'],
+  2: ['negro', 'negro', 'negro'],
+  3: ['rojo', 'negro', 'rojo'],
+  4: ['negro', 'negro', 'negro'],
+  5: ['rojo', 'negro', 'rojo'],
+  6: ['negro', 'negro', 'negro'],
+  7: ['rojo', 'negro', 'rojo'],
+  8: ['negro', 'negro', 'rojo'],
+  9: ['rojo', 'negro', 'rojo'],
+  10: ['negro', 'negro', 'rojo'],
+  11: ['negro', 'negro', 'rojo'],
+  12: ['rojo', 'rojo', 'negro'],
+  13: ['negro', 'rojo', 'negro'],
+  14: ['rojo', 'rojo', 'negro'],
+  15: ['negro', 'rojo', 'rojo'],
+  16: ['rojo', 'negro', 'rojo'],
+  17: ['negro', 'rojo', 'negro'],
+  18: ['rojo', 'negro', 'rojo'],
+  19: ['rojo', 'negro', 'rojo'],
+  20: ['negro', 'rojo', 'rojo'],
+  21: ['rojo', 'rojo', 'rojo'],
+  22: ['negro', 'rojo', 'rojo'],
+  23: ['rojo', 'negro', 'rojo'],
+  24: ['negro', 'rojo', 'negro'],
+  25: ['rojo', 'negro', 'rojo'],
+  26: ['negro', 'negro', 'rojo'],
+  27: ['rojo', 'rojo', 'negro'],
+  28: ['negro', 'negro', 'rojo'],
+  29: ['negro', 'negro', 'rojo'],
+  30: ['rojo', 'negro', 'rojo'],
+  31: ['negro', 'rojo', 'rojo'],
+  32: ['rojo', 'negro', 'rojo'],
+  33: ['negro', 'negro', 'rojo'],
+  34: ['rojo', 'rojo', 'rojo'],
+  35: ['negro', 'negro', 'negro'],
+  36: ['rojo', 'rojo', 'rojo']
+};

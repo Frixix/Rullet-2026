@@ -9,6 +9,8 @@ import { senales } from '../docs/senales.js';
 import { novedades } from '../docs/pantalla-senales.js';
 import { crearNota, agregarNota, resumen, textoDeCopia, unirCopia } from '../docs/almacen-bitacora.js';
 import { RULETAS, apuestaFija, apuestaFuerte } from '../docs/plan.js';
+import { correr, probabilidadRacha } from '../docs/modular.js';
+import { PATRON_COLORES } from '../docs/patron.js';
 import { MODELOS } from '../docs/modelos.js';
 
 const azar = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -116,4 +118,17 @@ test('plan: coincide con la fórmula de la ruina y con casos de una sola apuesta
   assert.ok(apuestaFija(100, 200, 5, RULETAS.partage) > apuestaFija(100, 200, 5, RULETAS.europea));
   const chica = apuestaFija(1000, 2000, 0.1, RULETAS.partage);
   assert.ok(chica >= 0 && chica < 1e-6);
+});
+
+test('patrón modular: sigue la terna, dobla hasta el tope y aprende', () => {
+  const opc = { patron: PATRON_COLORES, colorDe: (n) => (!n ? 'verde' : ROJOS.includes(n) ? 'rojo' : 'negro') };
+  // 24 pide negro, rojo, negro
+  assert.deepEqual(correr([24, 1], opc).proxima, { paso: 'apuesta', origen: 24, color: 'negro', monto: 1 });
+  assert.equal(correr([24, 2], opc).proxima.paso, 'origen');
+  const falla = [24, 1, 1];
+  const r = correr([...falla, ...falla, ...falla, 24, 1], { ...opc, niveles: 3 });
+  assert.deepEqual([r.apuestas, r.saldo, r.peorRacha, r.proxima.monto], [3, -7, 3, 1]);
+  const veinte = Array.from({ length: 20 }, () => falla).flat();
+  assert.equal(correr([...veinte, 24, 1], { ...opc, modo: 'ajustable' }).proxima.color, 'rojo');
+  assert.ok(Math.abs(probabilidadRacha(7, 7) - (19 / 37) ** 7) < 1e-12);
 });

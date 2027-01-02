@@ -8,6 +8,8 @@ import { iniciarAsistente } from './pantalla-asistente.js';
 import { iniciarSenales } from './pantalla-senales.js';
 import { iniciarBitacora, iniciarClasificacion } from './pantalla-bitacora.js';
 import { iniciarPlan } from './pantalla-plan.js';
+import { PATRON_COLORES } from './patron.js';
+import { iniciarModular } from './pantalla-modular.js';
 import { decidir } from './decision.js';
 import { iniciarLaboratorio } from './laboratorio.js';
 import { conIcono } from './iconos.js';
@@ -33,50 +35,6 @@ const RULETA_COLORES = {
   19: 'rojo', 20: 'negro', 21: 'rojo', 22: 'negro', 23: 'rojo', 24: 'negro',
   25: 'rojo', 26: 'negro', 27: 'rojo', 28: 'negro', 29: 'negro', 30: 'rojo',
   31: 'negro', 32: 'rojo', 33: 'negro', 34: 'rojo', 35: 'negro', 36: 'rojo'
-};
-
-// ─────────────────────────────────────────────
-// MAPA DE SECUENCIA C — D — E (PATRÓN DE COLORES)
-// Define las 3 etapas encadenadas para cada número
-// ─────────────────────────────────────────────
-const PATRON_COLORES = {
-  0: ['verde', 'verde', 'verde'],
-  1: ['rojo', 'rojo', 'negro'],
-  2: ['negro', 'negro', 'negro'],
-  3: ['rojo', 'negro', 'rojo'],
-  4: ['negro', 'negro', 'negro'],
-  5: ['rojo', 'negro', 'rojo'],
-  6: ['negro', 'negro', 'negro'],
-  7: ['rojo', 'negro', 'rojo'],
-  8: ['negro', 'negro', 'rojo'],
-  9: ['rojo', 'negro', 'rojo'],
-  10: ['negro', 'negro', 'rojo'],
-  11: ['negro', 'negro', 'rojo'],
-  12: ['rojo', 'rojo', 'negro'],
-  13: ['negro', 'rojo', 'negro'],
-  14: ['rojo', 'rojo', 'negro'],
-  15: ['negro', 'rojo', 'rojo'],
-  16: ['rojo', 'negro', 'rojo'],
-  17: ['negro', 'rojo', 'negro'],
-  18: ['rojo', 'negro', 'rojo'],
-  19: ['rojo', 'negro', 'rojo'],
-  20: ['negro', 'rojo', 'rojo'],
-  21: ['rojo', 'rojo', 'rojo'],
-  22: ['negro', 'rojo', 'rojo'],
-  23: ['rojo', 'negro', 'rojo'],
-  24: ['negro', 'rojo', 'negro'],
-  25: ['rojo', 'negro', 'rojo'],
-  26: ['negro', 'negro', 'rojo'],
-  27: ['rojo', 'rojo', 'negro'],
-  28: ['negro', 'negro', 'rojo'],
-  29: ['negro', 'negro', 'rojo'],
-  30: ['rojo', 'negro', 'rojo'],
-  31: ['negro', 'rojo', 'rojo'],
-  32: ['rojo', 'negro', 'rojo'],
-  33: ['negro', 'negro', 'rojo'],
-  34: ['rojo', 'rojo', 'rojo'],
-  35: ['negro', 'negro', 'negro'],
-  36: ['rojo', 'rojo', 'rojo']
 };
 
 // ─────────────────────────────────────────────
@@ -1858,6 +1816,7 @@ let renderLaboratorio = () => {};
 let renderModelos = () => {};
 let renderAsistente = () => {};
 let renderSenales = () => {};
+let renderModular = () => {};
 let estadoSenales = null;
 
 const renderCalor = () => {
@@ -2036,6 +1995,7 @@ const refreshUI = () => {
   renderModelos();
   renderAsistente();
   estadoSenales = renderSenales();
+  renderModular();
   renderSelector();
   updateLastSync();
 };
@@ -2343,6 +2303,7 @@ const init = () => {
   });
   iniciarClasificacion();
   iniciarPlan();
+  renderModular = iniciarModular({ predictor });
   renderModelos = iniciarModelos({
     predictor,
     cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),
