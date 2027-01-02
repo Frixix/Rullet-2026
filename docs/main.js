@@ -4,6 +4,7 @@ import { esDeCilindro, evaluarPista, describir } from './buscador.js';
 import { tiradasRepetidas, revisarCambio, revisarCalidad } from './calidad.js';
 import { juzgar, TIRADAS_PARA_NO } from './veredicto.js';
 import { iniciarModelos } from './pantalla-modelos.js';
+import { iniciarAsistente } from './pantalla-asistente.js';
 import { decidir } from './decision.js';
 import { iniciarLaboratorio } from './laboratorio.js';
 import { conIcono } from './iconos.js';
@@ -1852,6 +1853,7 @@ let pruebaCalor = { clave: null, filas: [] };
 
 let renderLaboratorio = () => {};
 let renderModelos = () => {};
+let renderAsistente = () => {};
 
 const renderCalor = () => {
   const numeros = predictor.registro.map((f) => f[COL.numero]);
@@ -2027,6 +2029,7 @@ const refreshUI = () => {
   renderCalor();
   renderLaboratorio();
   renderModelos();
+  renderAsistente();
   renderSelector();
   updateLastSync();
 };
@@ -2317,6 +2320,11 @@ const init = () => {
     guardar: saveState,
     avisar: logMessage,
     alCambiarPistas: renderPortada
+  });
+  renderAsistente = iniciarAsistente({
+    predictor,
+    cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),
+    mesa: () => mesas.activa
   });
   renderModelos = iniciarModelos({
     predictor,

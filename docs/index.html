@@ -112,6 +112,7 @@
                 <button type="button" class="btn primary" id="submitNumBtn" hidden>Anotar</button>
                 <button type="button" class="btn ghost" id="deshacerBtn" disabled><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5L4.5 9l4 4M4.5 9h9a5.5 5.5 0 0 1 0 11H9" /></svg>Deshacer</button>
               </div>
+              <p class="asistente-corto" id="asistenteCorto" aria-live="polite"></p>
               <div class="roulette-pad" id="roulettePad" role="group" aria-label="Número que salió"></div>
               <ol class="ultimas" id="selectorUltimas" aria-label="Últimas tiradas, de la más nueva a la más vieja"></ol>
               <label class="confirmar"><input type="checkbox" id="confirmarToque" /> Pedir confirmación antes de anotar</label>
@@ -288,6 +289,37 @@
             </div>
           </article>
 
+        </section>
+
+        <!-- ASISTENTE -->
+        <section class="panel panel--lab" id="asistente">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Mejor posibilidad para la próxima</p>
+              <h2 id="asistenteTitulo" aria-live="polite"></h2>
+            </div>
+          </header>
+          <p class="panel__description" id="asistenteTexto"></p>
+          <div class="pista-form">
+            <label>Ruleta
+              <select id="asistenteFuente"><option value="">Esta mesa (anoto yo)</option></select>
+            </label>
+            <label>Un número paga
+              <select id="asistentePago">
+                <option value="35">35 a 1 (normal)</option>
+                <option value="29">29 a 1 (Lightning)</option>
+                <option value="19">19 a 1 (XXXtreme)</option>
+              </select>
+            </label>
+          </div>
+          <label class="confirmar"><input type="checkbox" id="asistentePartage" /> Tiene La Partage: si sale 0, devuelve la mitad a color, par o mitades</label>
+          <div class="cil-marco">
+            <table class="tabla-calor">
+              <thead><tr><th>Apuesta</th><th>Probabilidad</th><th>Deja en promedio</th></tr></thead>
+              <tbody id="asistenteLista"></tbody>
+            </table>
+          </div>
+          <p class="cil-titulo" id="asistenteDatos"></p>
         </section>
 
         <!-- DETECTOR DE RULETA DESVIADA -->

@@ -91,6 +91,8 @@ export const traerGuardadas = async () => {
   return { fecha: Date.parse(d.fecha), ruletas: d.ruletas };
 };
 
+export const traerUna = async (slug) => leerRuleta((await pedir(`${API}/${encodeURIComponent(slug)}`)).game);
+
 export const traerEnVivo = async () => {
   const lista = await pedir(API);
   const slugs = lista.games.filter((g) => g.category === 'roulette').map((g) => g.slug);

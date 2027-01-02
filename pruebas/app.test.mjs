@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { CILINDRO_EUROPEO as EU, CILINDRO_AMERICANO as US } from '../docs/sesgo.js';
 import { juzgar, evidencia } from '../docs/veredicto.js';
 import { leerNumeros } from '../docs/registro.js';
+import { opciones, probabilidades } from '../docs/asistente.js';
 import { MODELOS } from '../docs/modelos.js';
 
 const azar = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -64,4 +65,20 @@ test('lee números pegados y no confunde fechas, horas ni mesas con tiradas', ()
   assert.deepEqual(leerNumeros('[0, 36, 4]'), [0, 36, 4]);
   assert.deepEqual(leerNumeros('36\n00\n5 - 12'), [36, 37, 5, 12]);
   assert.deepEqual(leerNumeros('Tisch: Tisch 7 (franz. Roulette)\nDatum: 06.05.2020\nVersion: 1.01\n*** Gewinnzahlen ***\n20:15 17\n2026-01-17 32'), [17, 32]);
+});
+test('asistente: las probabilidades suman 1 y sin datos salen las de una ruleta sana', () => {
+  for (const cil of [EU, US]) {
+    for (const c of [conteos(cil, 0), conteos(cil, 8000, inclinada)]) assert.ok(Math.abs(probabilidades(c, cil).reduce((a, b) => a + b) - 1) < 1e-9);
+  }
+  const { lista, sencilla } = opciones(conteos(EU, 0), EU);
+  assert.ok(Math.abs(sencilla.prob - 18 / 37) < 1e-9);
+  assert.ok(lista.every((o) => Math.abs(o.retorno + 1 / 37) < 1e-9));
+  assert.ok(Math.abs(opciones(conteos(EU, 0), EU, { laPartage: true }).sencilla.retorno + 0.5 / 37) < 1e-9);
+  assert.ok(Math.abs(opciones(conteos(US, 0), US).sencilla.prob - 18 / 38) < 1e-9);
+});
+test('asistente: en una ruleta inclinada recomienda la zona cargada', () => {
+  const [mejor] = opciones(conteos(EU, 8000, inclinada), EU).lista;
+  assert.ok(mejor.retorno > 0.05);
+  assert.ok(mejor.id === 'numero' || mejor.nombre.includes(' 0 '));
+  assert.ok(opciones(conteos(EU, 8000, inclinada), EU, { pago: 29 }).lista.find((o) => o.id === 'zona').retorno < 0);
 });

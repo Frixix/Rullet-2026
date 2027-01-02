@@ -64,6 +64,12 @@ La ventaja esperada solo se muestra si hay una desviación confirmada.
 
 Cada mesa física va en su propia mesa de la app. No mezcles varias, ni uses datos generados por computador para buscar desviaciones.
 
+## Asistente
+
+Dice la mejor posibilidad para la próxima tirada: color, par, mitades, docenas, columnas, una zona o un número. Usa los números que anotas o los conteos de 30 días de una ruleta en vivo, que se leen cada 5 minutos. No recibe cada número en el instante en que cae.
+
+Probado con 479.731 tiradas reales de Auto Roulette: la apuesta sencilla que eligió acertó 48,63 % (por azar, 48,65 %) y nunca dijo que hubiera ventaja. En ruletas simuladas de 6.000 tiradas inclinadas 10 %, halló ventaja en el 97,5 %; en sanas, la sugirió por error alguna vez en el 6,8 %.
+
 ## Modelos que aprenden
 
 Aprenden con el 60 % de las tiradas y se examinan una vez en el otro 40 %. En 300 ruletas sanas de 2.000 tiradas, 1 pasó el examen por suerte. Con las tiradas de 2021 no pasó ninguno. La regresión y la red predicen color, así que no sirven para hallar una ruleta inclinada; de eso se encarga el veredicto.

@@ -1846,3 +1846,9 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
 .veredicto + .sesgo-progreso { margin-top: 0.9rem; }
 .portada__texto > .veredicto__tiradas { font-size: 0.85rem; margin-top: 0.4rem; }
 @media (max-width: 640px) { .veredicto { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── ASISTENTE ── */
+.asistente-corto { margin: 0; padding: 0.7rem 0.9rem; background: var(--bg-surface); font-size: 0.95rem; line-height: 1.4; }
+.asistente-corto:empty { display: none; }
+#asistente .tabla-calor th[scope="row"] { white-space: normal; text-align: left; }
+#asistente .elegida th, #asistente .elegida td { color: var(--realce); font-weight: 700; }

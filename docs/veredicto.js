@@ -38,13 +38,18 @@ const alternativas = (casillas) => {
   return t;
 };
 
-// Cuántas veces mejor explica los datos una ruleta desviada que una sana
-export const evidencia = (conteos, cilindro) => {
+// Qué tan bien explica los datos cada ruleta desviada posible, frente a una sana
+export const explicaciones = (conteos, cilindro) => {
   const { ondas, zonas } = alternativas(cilindro.length);
   const enOrden = cilindro.map((n) => conteos[n]);
-  const logs = (grupo) => grupo.map((g) => g.reduce((s, l, i) => s + l * enOrden[i], 0) - Math.log(2 * grupo.length));
-  const todos = [...logs(ondas), ...logs(zonas)];
-  const maximo = Math.max(...todos);
+  const medir = (grupo) => grupo.map((g) => g.reduce((s, l, i) => s + l * enOrden[i], 0) - Math.log(2 * grupo.length));
+  const logs = [...medir(ondas), ...medir(zonas)];
+  return { logs, formas: [...ondas, ...zonas], maximo: Math.max(0, ...logs) };
+};
+
+// Cuántas veces mejor explica los datos una ruleta desviada que una sana
+export const evidencia = (conteos, cilindro) => {
+  const { logs: todos, maximo } = explicaciones(conteos, cilindro);
   return Math.exp(Math.min(700, maximo)) * todos.reduce((s, l) => s + Math.exp(l - maximo), 0);
 };
 
