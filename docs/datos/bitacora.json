@@ -2,6 +2,26 @@
   "entradas": [
     {
       "fecha": "2027-01-01",
+      "titulo": "Busqué patrones en 472.886 tiradas: ninguno sirvió",
+      "texto": "Probé 43.056 combinaciones en Auto Roulette: color, par, mitades, docenas, columnas, rachas, retrasos, hora y día. Las 100 mejores ganaban 5,5 % en la parte donde las busqué. En tiradas que no habían visto perdieron 2,3 %, casi lo mismo que apostar al azar."
+    },
+    {
+      "fecha": "2027-01-01",
+      "titulo": "Un patrón que era un error de la fuente",
+      "texto": "El salto de la bola parecía repetirse cada 20 tiradas. La fuente había guardado 6.845 tiradas dos veces. Al quitarlas, el patrón desapareció. Por eso el total de Auto Roulette baja de 479.731 a 472.886."
+    },
+    {
+      "fecha": "2027-01-01",
+      "titulo": "La mejor pista que queda: la 3.ª columna de 2021",
+      "texto": "Una ruleta sana da algo así de raro 3 de cada 1.000 veces, pero se miraron 46 ruletas, y entre todas pasa 13 de cada 100. Para comprobarla hacen falta 915 tiradas nuevas de esa misma ruleta. Si la 3.ª columna sale 313 veces o más, la pista sigue viva. Lo normal son 289."
+    },
+    {
+      "fecha": "2027-01-01",
+      "titulo": "Lo que sí cambia tus posibilidades",
+      "texto": "La ruleta y el número de apuestas. Para pasar de $100.000 a $200.000 con apuestas de $5.000, llegas 25 % de las veces en la europea, 36 % con La Partage y 11 % en la americana. Está en Plan de apuesta."
+    },
+    {
+      "fecha": "2027-01-01",
       "titulo": "Ya son 46 ruletas y 1,37 millones de tiradas",
       "texto": "Junté las tiradas del Radar, las de Auto Roulette, 27 mesas de Pragmatic y 11 mesas nuevas de roulette.tools con 10.000 tiradas cada una. Ninguna sale desviada. Casi todas las primeras de la lista están ahí porque tienen pocas tiradas, no porque se les vea algo."
     },

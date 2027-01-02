@@ -8,6 +8,7 @@ import { opciones, probabilidades } from '../docs/asistente.js';
 import { senales } from '../docs/senales.js';
 import { novedades } from '../docs/pantalla-senales.js';
 import { crearNota, agregarNota, resumen, textoDeCopia, unirCopia } from '../docs/almacen-bitacora.js';
+import { RULETAS, apuestaFija, apuestaFuerte } from '../docs/plan.js';
 import { MODELOS } from '../docs/modelos.js';
 
 const azar = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -107,4 +108,12 @@ test('bitácora: resumen, orden y copias sin repetir', () => {
   assert.equal(unirCopia(notas, textoDeCopia(notas)).nuevas, 0);
   assert.equal(unirCopia([], textoDeCopia(notas)).nuevas, 2);
   assert.throws(() => unirCopia([], '{"app":"otra"}'));
+});
+
+test('plan: coincide con la fórmula de la ruina y con casos de una sola apuesta', () => {
+  assert.ok(Math.abs(apuestaFija(100, 200, 5, RULETAS.europea) - 1 / (1 + (19 / 18) ** 20)) < 1e-9);
+  assert.ok(Math.abs(apuestaFuerte(100, 200, RULETAS.europea) - 18 / 37) < 1e-9);
+  assert.ok(apuestaFija(100, 200, 5, RULETAS.partage) > apuestaFija(100, 200, 5, RULETAS.europea));
+  const chica = apuestaFija(1000, 2000, 0.1, RULETAS.partage);
+  assert.ok(chica >= 0 && chica < 1e-6);
 });

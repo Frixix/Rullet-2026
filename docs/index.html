@@ -344,6 +344,30 @@
           <ul class="novedades" id="novedadesLista"></ul>
         </section>
 
+        <!-- PLAN DE APUESTA -->
+        <section class="panel panel--lab" id="plan">
+          <header class="panel__header">
+            <div>
+              <p class="eyebrow">Plan de apuesta a color, par o mitades</p>
+              <h2 id="planTitulo" aria-live="polite"></h2>
+            </div>
+          </header>
+          <p class="panel__description" id="planTexto"></p>
+          <form class="pista-form" id="planForm" onsubmit="return false">
+            <label>Tienes <input type="text" inputmode="numeric" id="planPlata" value="100.000" /></label>
+            <label>Quieres llegar a <input type="text" inputmode="numeric" id="planMeta" value="200.000" /></label>
+            <label>Apuesta por tirada <input type="text" inputmode="numeric" id="planApuesta" value="5.000" /></label>
+            <label>Ruleta <select id="planRuleta"></select></label>
+          </form>
+          <div class="cil-marco">
+            <table class="tabla-calor tabla-angosta">
+              <thead><tr><th>Cómo apuestas</th><th>Llegas</th><th>Pierdes en promedio</th></tr></thead>
+              <tbody id="planLista"></tbody>
+            </table>
+          </div>
+          <p class="cil-titulo">«Lo justo para llegar»: apuestas lo que te falta, o todo si no alcanza. Es la que más llega, pero puedes perderlo todo en una tirada. Usa solo plata que puedas perder.</p>
+        </section>
+
         <!-- BITÁCORA -->
         <section class="panel panel--lab" id="bitacora">
           <header class="panel__header"><h2>Bitácora</h2></header>

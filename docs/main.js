@@ -7,6 +7,7 @@ import { iniciarModelos } from './pantalla-modelos.js';
 import { iniciarAsistente } from './pantalla-asistente.js';
 import { iniciarSenales } from './pantalla-senales.js';
 import { iniciarBitacora, iniciarClasificacion } from './pantalla-bitacora.js';
+import { iniciarPlan } from './pantalla-plan.js';
 import { decidir } from './decision.js';
 import { iniciarLaboratorio } from './laboratorio.js';
 import { conIcono } from './iconos.js';
@@ -2341,6 +2342,7 @@ const init = () => {
     estadoMesa: () => estadoSenales
   });
   iniciarClasificacion();
+  iniciarPlan();
   renderModelos = iniciarModelos({
     predictor,
     cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),

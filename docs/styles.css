@@ -1851,7 +1851,7 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
 .asistente-corto { margin: 0; padding: 0.7rem 0.9rem; background: var(--bg-surface); font-size: 0.95rem; line-height: 1.4; }
 .asistente-corto:empty { display: none; }
 #asistente .tabla-calor th[scope="row"] { white-space: normal; text-align: left; }
-#asistente .elegida th, #asistente .elegida td { color: var(--realce); font-weight: 700; }
+#asistente .elegida th, #asistente .elegida td, #plan .elegida th, #plan .elegida td { color: var(--realce); font-weight: 700; }
 #asistente .tabla-calor { min-width: 0; width: 100%; table-layout: fixed; }
 #asistente .tabla-calor th:first-child { width: 46%; }
 #asistente .tabla-calor th, #asistente .tabla-calor td { white-space: normal; padding-inline: 0.3rem; }
@@ -1869,10 +1869,11 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
 .novedades li { padding: 0.8rem 0; border-top: 1px solid var(--border-subtle); line-height: 1.5; }
 .novedades span { display: block; font-size: 0.82rem; color: var(--text-secondary); }
 .novedades p { margin: 0.25rem 0 0; color: var(--text-secondary); max-width: 70ch; }
-#bitacoraForm input, #bitacoraForm textarea { width: 100%; min-height: 44px; padding: 0.6rem 0.75rem; font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radio); }
+#bitacoraForm input, #bitacoraForm textarea, #planForm input { width: 100%; min-height: 44px; padding: 0.6rem 0.75rem; font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radio); }
 #bitacoraForm input[type="date"] { color-scheme: dark; }
 #bitacoraForm .bitacora__ancho { flex-basis: 100%; }
 .bitacora__nota { white-space: pre-line; overflow-wrap: anywhere; }
 .bitacora__botones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
 .solo-lector { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .bitacora__botones label:focus-within { outline: 2px solid var(--realce); outline-offset: 2px; }
+#plan .cil-marco { margin-top: 1rem; }

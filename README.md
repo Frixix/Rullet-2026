@@ -68,7 +68,7 @@ Cada mesa física va en su propia mesa de la app. No mezcles varias, ni uses dat
 
 Dice la mejor posibilidad para la próxima tirada: color, par, mitades, docenas, columnas, una zona o un número. Usa los números que anotas o los conteos de 30 días de una ruleta en vivo, que se leen cada 5 minutos. No recibe cada número en el instante en que cae.
 
-Probado con 479.731 tiradas reales de Auto Roulette: la apuesta sencilla que eligió acertó 48,63 % (por azar, 48,65 %) y nunca dijo que hubiera ventaja. En ruletas simuladas de 6.000 tiradas inclinadas 10 %, halló ventaja en el 97,5 %; en sanas, la sugirió por error alguna vez en el 6,8 %.
+Probado con 479.731 tiradas guardadas de Auto Roulette (6.845 estaban repetidas en la fuente): la apuesta sencilla que eligió acertó 48,63 % (por azar, 48,65 %) y nunca dijo que hubiera ventaja. En ruletas simuladas de 6.000 tiradas inclinadas 10 %, halló ventaja en el 97,5 %; en sanas, la sugirió por error alguna vez en el 6,8 %.
 
 ## Señales, novedades y bitácora
 
@@ -76,6 +76,11 @@ Probado con 479.731 tiradas reales de Auto Roulette: la apuesta sencilla que eli
 - **Novedades**: anota cada cambio de señal o de veredicto en la mesa.
 - **Bitácora**: tus notas quedan en tu navegador y se pueden descargar o copiar. Las de Claude están en `docs/datos/bitacora.json`.
 - **Ruletas por prioridad** (`docs/datos/clasificacion.json`): resultados de 46 ruletas. Los conteos originales no se publican aquí. Fuentes: LiveCasinoData.com (CC BY 4.0), roulette.tools y un archivo de mesas Pragmatic.
+
+## Patrones y plan de apuesta
+
+- **Patrones**: 43.056 combinaciones buscadas en el 60 % de 472.886 tiradas y comprobadas en el resto. Las 100 mejores pasaron de +5,5 % a −2,3 %. Ninguna sirve para apostar.
+- **Plan** (`plan.js`): probabilidad de llegar a una meta con apuesta fija o con lo justo para llegar, en francesa con La Partage, europea y americana.
 
 ## Modelos que aprenden
 
