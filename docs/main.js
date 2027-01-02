@@ -10,6 +10,7 @@ import { iniciarBitacora, iniciarClasificacion } from './pantalla-bitacora.js';
 import { iniciarPlan } from './pantalla-plan.js';
 import { PATRON_COLORES } from './patron.js';
 import { iniciarModular } from './pantalla-modular.js';
+import { iniciarIA } from './pantalla-ia.js';
 import { decidir } from './decision.js';
 import { iniciarLaboratorio } from './laboratorio.js';
 import { conIcono } from './iconos.js';
@@ -1817,6 +1818,7 @@ let renderModelos = () => {};
 let renderAsistente = () => {};
 let renderSenales = () => {};
 let renderModular = () => {};
+let renderIA = () => {};
 let estadoSenales = null;
 
 const renderCalor = () => {
@@ -1996,6 +1998,7 @@ const refreshUI = () => {
   renderAsistente();
   estadoSenales = renderSenales();
   renderModular();
+  renderIA();
   renderSelector();
   updateLastSync();
 };
@@ -2304,6 +2307,11 @@ const init = () => {
   iniciarClasificacion();
   iniciarPlan();
   renderModular = iniciarModular({ predictor });
+  renderIA = iniciarIA({
+    predictor,
+    cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),
+    mesa: () => mesas.activa
+  });
   renderModelos = iniciarModelos({
     predictor,
     cilindro: () => (predictor.americana ? CILINDRO_AMERICANO : CILINDRO_EUROPEO),

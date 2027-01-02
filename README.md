@@ -75,12 +75,16 @@ Probado con 479.731 tiradas guardadas de Auto Roulette (6.845 estaban repetidas 
 - **Señales** (`senales.js`): vigila color, par, mitades, docenas, columnas y cada número. En 600 ruletas sanas simuladas de 6.000 tiradas, el 10 % dio «Indicio» alguna vez y el 1 % «Señal» (14 % y 2 % en la americana). Un número que sale 50 % más de lo normal da señal hacia las 2.800 tiradas.
 - **Novedades**: anota cada cambio de señal o de veredicto en la mesa.
 - **Bitácora**: tus notas quedan en tu navegador y se pueden descargar o copiar. Las de Claude están en `docs/datos/bitacora.json`.
-- **Ruletas por prioridad** (`docs/datos/clasificacion.json`): resultados de 46 ruletas. Los conteos originales no se publican aquí. Fuentes: LiveCasinoData.com (CC BY 4.0), roulette.tools y un archivo de mesas Pragmatic.
+- **Ruletas por prioridad** (`docs/datos/clasificacion.json`): resultados de 52 ruletas. Los conteos originales no se publican aquí. Fuentes: LiveCasinoData.com (CC BY 4.0), roulette.tools, BetAutomator (MIT) y un archivo de mesas Pragmatic.
 
 ## Patrones y plan de apuesta
 
 - **Patrones**: 43.056 combinaciones buscadas en el 60 % de 472.886 tiradas y comprobadas en el resto. Las 100 mejores pasaron de +5,5 % a −2,3 %. Ninguna sirve para apostar.
 - **Plan** (`plan.js`): probabilidad de llegar a una meta con apuesta fija o con lo justo para llegar, en francesa con La Partage, europea y americana.
+
+## Mini IA
+
+`ia.js` mezcla siete expertos (uno dice siempre «es pareja») y mueve el peso hacia el que mejor predice tiradas que no había visto. El aviso (20) y el hallazgo (100) son cocientes de verosimilitud: una ruleta sana los alcanza, como mucho, 5 y 1 de cada 100 veces. `datos/ia.json` guarda el punto de partida, aprendido con 30 ruletas. En simulación: 0 falsas alarmas en 200 sanas, 88 % de las inclinadas 10 % con aviso antes de 6.000 tiradas y 100 % de las inclinadas 15 %.
 
 ## Patrón modular
 

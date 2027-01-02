@@ -40,13 +40,15 @@ const DOBLES = [
 export const APUESTAS = [...SENCILLAS.map((a) => [...a, 'sencilla']), ...DOBLES.map((a) => [...a, 'doble'])];
 
 // Cada apuesta: probabilidad de ganar y cuánto deja por peso apostado, en promedio
-export const opciones = (conteos, cilindro, { pago = 35, laPartage = false } = {}) => {
-  const p = probabilidades(conteos, cilindro);
+export const opciones = (conteos, cilindro, ajustes) => valorar(probabilidades(conteos, cilindro), cilindro, ajustes);
+
+// Lo mismo, con las probabilidades ya calculadas
+export const valorar = (p, cilindro, { pago = 35, laPartage = false } = {}) => {
   const sumar = (f) => p.reduce((s, x, n) => s + (f(n) ? x : 0), 0);
   const armar = (tipo) => ([id, nombre, f]) => {
     const prob = sumar(f);
     const gana = tipo === 'sencilla' ? 1 : 2;
-    return { id, nombre, tipo, prob, retorno: prob * (gana + 1) - 1 + (tipo === 'sencilla' && laPartage ? p[0] / 2 : 0) };
+    return { id, nombre, tipo, prob, cubre: f, retorno: prob * (gana + 1) - 1 + (tipo === 'sencilla' && laPartage ? p[0] / 2 : 0) };
   };
   // Zona de 9 casillas vecinas: un peso repartido en 9 números
   let zona = null;
@@ -58,7 +60,7 @@ export const opciones = (conteos, cilindro, { pago = 35, laPartage = false } = {
   const numero = p.indexOf(Math.max(...p));
   const lista = [
     ...SENCILLAS.map(armar('sencilla')), ...DOBLES.map(armar('doble')),
-    { id: 'zona', nombre: `Zona ${zona.numeros.map(etiqueta).join(' · ')}`, tipo: 'zona', prob: zona.prob, retorno: (zona.prob * (pago + 1)) / 9 - 1 },
+    { id: 'zona', nombre: `Zona ${zona.numeros.map(etiqueta).join(' · ')}`, tipo: 'zona', prob: zona.prob, cubre: (n) => zona.numeros.includes(n), retorno: (zona.prob * (pago + 1)) / 9 - 1 },
     { id: 'numero', nombre: `Número ${etiqueta(numero)}`, tipo: 'numero', prob: p[numero], retorno: p[numero] * (pago + 1) - 1 }
   ];
   const porRetorno = (a, b) => b.retorno - a.retorno || b.prob - a.prob;

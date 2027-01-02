@@ -11,6 +11,7 @@ import { crearNota, agregarNota, resumen, textoDeCopia, unirCopia } from '../doc
 import { RULETAS, apuestaFija, apuestaFuerte } from '../docs/plan.js';
 import { correr, probabilidadRacha } from '../docs/modular.js';
 import { PATRON_COLORES } from '../docs/patron.js';
+import { crearIA, puntoDePartida, AVISO } from '../docs/ia.js';
 import { MODELOS } from '../docs/modelos.js';
 
 const azar = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -131,4 +132,29 @@ test('patrón modular: sigue la terna, dobla hasta el tope y aprende', () => {
   const veinte = Array.from({ length: 20 }, () => falla).flat();
   assert.equal(correr([...veinte, 24, 1], { ...opc, modo: 'ajustable' }).proxima.color, 'rojo');
   assert.ok(Math.abs(probabilidadRacha(7, 7) - (19 / 37) ** 7) < 1e-12);
+});
+
+test('mini IA: no ve nada en una sana y encuentra una inclinada y una firma de crupier', () => {
+  const colorDe = (n) => (!n || n === 37 ? 'verde' : ROJOS.includes(n) ? 'rojo' : 'negro');
+  const correrIA = (tirar, n = 6000) => {
+    const ia = crearIA({ cilindro: EU, colorDe });
+    for (let i = 0; i < n; i++) ia.aprender(tirar());
+    return ia.estado();
+  };
+  const r = azar(5);
+  const sana = correrIA(() => Math.floor(r() * 37));
+  assert.ok(sana.maxima < AVISO);
+  assert.ok(Math.abs(sana.prob.reduce((a, b) => a + b, 0) - 1) < 1e-9 && Math.abs(sana.pesos.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  const peso = EU.map((_, i) => 1 + 0.2 * Math.cos((2 * Math.PI * i) / 37));
+  const inclinadaIA = correrIA(() => { let u = r() * 37, i = 0; while (i < 36 && (u -= peso[i]) > 0) i++; return EU[i]; });
+  assert.ok(inclinadaIA.maxima > 100);
+  let pos = 0;
+  const firma = correrIA(() => { pos = r() < 0.1 ? (pos + 10 + Math.floor(r() * 7)) % 37 : Math.floor(r() * 37); return EU[pos]; });
+  assert.ok(firma.maxima > 100 && firma.pesos[4] > 0.5);
+});
+test('mini IA: el punto de partida suma 1 e ignora mesas dañadas', () => {
+  const base = { ruletas: 30, pesos: [0.94, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01] };
+  const p = puntoDePartida(base, [{ pesos: [0, 1, 0, 0, 0, 0, 0] }, { pesos: [1] }, null]);
+  assert.ok(Math.abs(p.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  assert.ok(p[1] > 0.03 && p[1] < 0.05);
 });

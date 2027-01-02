@@ -1877,3 +1877,9 @@ h1, h2, .modal__header h3 { font-family: var(--font-titulo) !important; }
 .solo-lector { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .bitacora__botones label:focus-within { outline: 2px solid var(--realce); outline-offset: 2px; }
 #plan .cil-marco { margin-top: 1rem; }
+
+/* ── MINI IA ── */
+#ia[data-nivel="indicio"] h2 { color: var(--status-warning); }
+#ia[data-nivel="senal"] h2 { color: var(--realce); }
+#ia .cil-marco { margin-top: 1rem; }
+#ia .tabla-angosta th:first-child { width: 66%; white-space: normal; }

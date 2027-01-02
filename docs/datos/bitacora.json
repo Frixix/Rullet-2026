@@ -2,6 +2,16 @@
   "entradas": [
     {
       "fecha": "2027-01-01",
+      "titulo": "Mini IA: aprende sola, tirada por tirada",
+      "texto": "Mira seis cosas a la vez: números que salen de más, calientes, zonas, la distancia entre bolas, rachas de color y color según el último número. En 200 ruletas sanas simuladas no dio falsas alarmas. Encontró todas las inclinadas 15 % hacia las 2.100 tiradas. En las ruletas reales todavía no encuentra nada."
+    },
+    {
+      "fecha": "2027-01-01",
+      "titulo": "Qué tan parejas son las ruletas reales",
+      "texto": "Ya son 52 ruletas y 1,46 millones de tiradas. Entre todas, un número suele apartarse menos de 0,9 % de lo normal. Para ganarle a la casa tendría que apartarse más de 2,8 %. Por eso conviene buscar ruletas físicas viejas o mal cuidadas, y no estudios en vivo."
+    },
+    {
+      "fecha": "2027-01-01",
       "titulo": "Tu patrón de color, medido",
       "texto": "En 472.886 tiradas de Auto Roulette dio 91.476 apuestas y acertó 48,57 %; por azar es 48,65 %. La peor racha fue de 16 fallos seguidos. La versión que se ajusta sola acertó 48,58 %. Doblar hasta 7 veces gana más sesiones, pero una racha de 7 cuesta 127 apuestas base."
     },

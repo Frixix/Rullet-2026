@@ -24,7 +24,7 @@ const ZONAS = [1, 3, 5];
 const CARGAS = [0.15, 0.3];
 const tablas = new Map();
 
-const alternativas = (casillas) => {
+export const alternativas = (casillas) => {
   if (tablas.has(casillas)) return tablas.get(casillas);
   const ondas = [], zonas = [];
   for (let f = 0; f < casillas; f++) {
